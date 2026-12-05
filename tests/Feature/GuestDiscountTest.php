@@ -327,9 +327,21 @@ class GuestDiscountTest extends TestCase
         $this->get(route('home'))
             ->assertOk()
             ->assertSee('$100')
-            ->assertSee('$70')
-            ->assertSee('30% off')
+            ->assertDontSee('$70')
+            ->assertDontSee('30% off')
             ->assertSee('id="directPromoModal"', false);
+
+        $checkIn = now()->addDays(40)->toDateString();
+        $checkOut = now()->addDays(41)->toDateString();
+        $this->getJson(route('booking.catalog', [
+            'check_in' => $checkIn,
+            'check_out' => $checkOut,
+        ]))
+            ->assertOk()
+            ->assertJsonPath('discount_unlocked', false)
+            ->assertJsonPath('rooms.0.price', 100)
+            ->assertJsonPath('rooms.0.sale_price', 100)
+            ->assertJsonPath('rooms.0.discount_applied', false);
 
         $this->postJson(route('guest.discount.code.request'), [
             'email' => 'home-guest@example.com',
@@ -346,6 +358,17 @@ class GuestDiscountTest extends TestCase
             ->assertSee('$100')
             ->assertSee('$70')
             ->assertSee('30% off');
+
+        $this->getJson(route('booking.catalog', [
+            'check_in' => $checkIn,
+            'check_out' => $checkOut,
+        ]))
+            ->assertOk()
+            ->assertJsonPath('discount_unlocked', true)
+            ->assertJsonPath('rooms.0.list_price', 100)
+            ->assertJsonPath('rooms.0.price', 70)
+            ->assertJsonPath('rooms.0.sale_price', 70)
+            ->assertJsonPath('rooms.0.discount_applied', true);
     }
 
     public function test_verified_guest_login_returns_to_public_booking_page(): void

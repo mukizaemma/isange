@@ -19,18 +19,25 @@
                                 <div class="ma-checkout-pick-item__body">
                                     <h6 class="ma-checkout-pick-item__title">{{ $r->roomName }}</h6>
                                         @php
-                                            $pickRate = \App\Support\RoomDiscountPromotion::displayRate();
-                                            $pickSale = ($pickRate && $r->rateReducesPrice($pickRate['type'], $pickRate['value']))
-                                                ? $r->priceUsing($pickRate['type'], $pickRate['value'])
-                                                : null;
+                                            $pickUnlocked = (bool) ($discountUnlocked ?? auth()->user()?->hasUnlockedDiscount());
+                                            $pickSale = $r->guestVisiblePriceUsd($pickUnlocked);
+                                            $pickShowsSale = $r->guestSeesDiscount($pickUnlocked);
                                         @endphp
                                         @if ($r->listPriceUsd() !== null)
-                                            @if ($pickSale || ($r->hasActiveDiscount() && ! $pickRate && \App\Support\RoomDiscountPromotion::hasActivePromotion()))
+                                            @if ($pickShowsSale)
                                                 <p class="ma-checkout-pick-item__meta js-checkout-room-price small mb-0">
-                                                    <span class="text-success fw-semibold">{!! \App\Support\Currency::formatUsdWithLocal($pickSale ?? $r->salePriceUsd(), $r->salePriceRwf()) !!}</span>
+                                                    <span class="text-success fw-semibold">{!! \App\Support\Currency::formatUsdWithLocal($pickSale, $r->price_rwf && $r->listPriceUsd() ? round(((float) $r->price_rwf) * ($pickSale / $r->listPriceUsd()), 0) : $r->salePriceRwf()) !!}</span>
                                                     <span class="text-decoration-line-through text-muted">{{ \App\Support\Currency::formatRoomPriceLabel($r->listPriceUsd()) }}</span>
                                                     / night
-                                                    <span class="badge bg-success">{{ $pickRate ? $r->badgeForRate($pickRate['type'], $pickRate['value']) : $r->discountBadgeLabel() }}</span>
+                                                    @php
+                                                        $pickRate = \App\Support\RoomDiscountPromotion::displayRate();
+                                                        $pickBadge = ($pickRate && $r->rateReducesPrice($pickRate['type'], $pickRate['value']))
+                                                            ? $r->badgeForRate($pickRate['type'], $pickRate['value'])
+                                                            : $r->discountBadgeLabel();
+                                                    @endphp
+                                                    @if ($pickBadge)
+                                                        <span class="badge bg-success">{{ $pickBadge }}</span>
+                                                    @endif
                                                 </p>
                                             @else
                                                 <p class="ma-checkout-pick-item__meta js-checkout-room-price small text-muted mb-0">From {!! \App\Support\Currency::formatUsdWithLocal($r->bookingPriceUsd(false), $r->bookingPriceRwf(false)) !!} / night</p>
@@ -44,9 +51,9 @@
                                     data-room-id="{{ $r->id }}"
                                     data-room-slug="{{ $r->slug }}"
                                     data-room-name="{{ $r->roomName }}"
-                                    data-room-price="{{ $r->listPriceUsd() }}"
+                                    data-room-price="{{ $r->guestVisiblePriceUsd($pickUnlocked) }}"
                                     data-room-list-price="{{ $r->listPriceUsd() }}"
-                                    data-room-discount-applied="0"
+                                    data-room-discount-applied="{{ $pickShowsSale ? '1' : '0' }}"
                                     data-room-image="{{ $r->image ? asset('storage/images/rooms/'.$r->image) : '' }}">
                                     Add
                                 </button>

@@ -225,6 +225,9 @@
                                 <li><a href="{{ route('terms') }}">Terms &amp; Conditions</a></li>
                             </ul>
 
+                            <div class="footer-badge mt-3">
+                                <a href="https://tourist.com/p/19107?s=website" target="_blank" rel="noopener"><img src="https://badge.tourist.com/badge/19107.svg?variant=award&theme=light&msg=discount&lang=en&v=2" width="132" height="156" alt="Tourist Friendly – up to 35% off with Tourist Card" style="border:0;width:132px;max-width:100%;height:auto"></a>
+                            </div>
                         </div>
                     </div>
                     <div class="col-lg-6">

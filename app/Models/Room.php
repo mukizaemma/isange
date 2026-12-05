@@ -139,6 +139,33 @@ class Room extends Model
     }
 
     /**
+     * Price shown to a guest. The configured discount is included once,
+     * and only after that guest has unlocked it.
+     */
+    public function guestVisiblePriceUsd(bool $unlocked): ?float
+    {
+        $list = $this->listPriceUsd();
+        if ($list === null || ! $unlocked) {
+            return $list;
+        }
+
+        $rate = RoomDiscountPromotion::displayRate();
+        if ($rate && $this->rateReducesPrice($rate['type'], $rate['value'])) {
+            return $this->priceUsing($rate['type'], $rate['value']);
+        }
+
+        return $this->bookingPriceUsd(true);
+    }
+
+    public function guestSeesDiscount(bool $unlocked): bool
+    {
+        $list = $this->listPriceUsd();
+        $sale = $this->guestVisiblePriceUsd($unlocked);
+
+        return $list !== null && $sale !== null && $sale < $list;
+    }
+
+    /**
      * Sale price for a hotel-wide date-range discount, or the room's own rate.
      */
     public function priceUsing(?string $type, mixed $value): ?float

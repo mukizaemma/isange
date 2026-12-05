@@ -268,9 +268,27 @@ class StayBookingController extends Controller
         return response()->json([
             'rooms' => $rooms->map(function (Room $r) use ($discountUnlocked, $checkIn, $checkOut, $datesProvided, $displayRate) {
                 $pricing = $r->pricingForStay($discountUnlocked, $checkIn, $checkOut);
-                $undatedSale = $displayRate
-                    ? $r->priceUsing($displayRate['type'], $displayRate['value'])
-                    : ($r->hasActiveDiscount() ? $r->salePriceUsd() : $pricing['list_price']);
+                $salePrice = $pricing['list_price'];
+                $discountMeta = null;
+
+                if ($discountUnlocked && $pricing['discount_applied']) {
+                    $salePrice = $pricing['price'];
+                    $discountMeta = $pricing['discount'];
+                } elseif ($discountUnlocked && ! $datesProvided) {
+                    $preview = $displayRate
+                        ? $r->priceUsing($displayRate['type'], $displayRate['value'])
+                        : ($r->hasActiveDiscount() ? $r->salePriceUsd() : $pricing['list_price']);
+                    if ($preview !== null && $pricing['list_price'] !== null && $preview < $pricing['list_price']) {
+                        $salePrice = $preview;
+                        $discountMeta = [
+                            'badge' => $displayRate
+                                ? $r->badgeForRate($displayRate['type'], $displayRate['value'])
+                                : $r->discountBadgeLabel(),
+                            'type' => $displayRate['type'] ?? $r->discount_type,
+                            'value' => $displayRate['value'] ?? $r->discount_value,
+                        ];
+                    }
+                }
 
                 return [
                     'room_id' => $r->id,
@@ -278,16 +296,10 @@ class StayBookingController extends Controller
                     'name' => $r->roomName,
                     'price' => $pricing['price'],
                     'list_price' => $pricing['list_price'],
-                    'sale_price' => $datesProvided
-                        ? ($pricing['discount_applied'] ? $pricing['price'] : $pricing['list_price'])
-                        : $undatedSale,
+                    'sale_price' => $salePrice,
                     'price_rwf' => $pricing['price_rwf'],
                     'discount_applied' => $pricing['discount_applied'],
-                    'discount' => $pricing['discount'] ?? (! $datesProvided && $r->hasActiveDiscount() ? [
-                        'badge' => $r->discountBadgeLabel(),
-                        'type' => $r->discount_type,
-                        'value' => $r->discount_value,
-                    ] : null),
+                    'discount' => $discountMeta,
                     'image' => $r->image ? asset('storage/images/rooms/'.$r->image) : null,
                 ];
             }),

@@ -772,16 +772,20 @@
                 if (!item) {
                     return;
                 }
+                var sale = room.sale_price || room.price;
+                var showSale = !!data.discount_unlocked
+                    && sale
+                    && Number(sale) < Number(room.list_price)
+                    && (room.discount_applied || !data.dates_provided);
                 var btn = item.querySelector('[data-checkout-add-room]');
                 if (btn) {
-                    btn.setAttribute('data-room-price', room.price != null ? room.price : '');
+                    var charge = (showSale && !room.discount_applied) ? sale : room.price;
+                    btn.setAttribute('data-room-price', charge != null ? charge : '');
                     btn.setAttribute('data-room-list-price', room.list_price != null ? room.list_price : '');
-                    btn.setAttribute('data-room-discount-applied', room.discount_applied ? '1' : '0');
+                    btn.setAttribute('data-room-discount-applied', (room.discount_applied || (showSale && !data.dates_provided)) ? '1' : '0');
                 }
                 var meta = item.querySelector('.js-checkout-room-price');
                 if (meta && room.list_price) {
-                    var sale = room.sale_price || room.price;
-                    var showSale = data.promotion_configured && sale && Number(sale) < Number(room.list_price);
                     if (showSale) {
                         meta.innerHTML = '<span class="text-success fw-semibold">' + formatUsdLabel(sale) + '</span> ' +
                             '<span class="text-decoration-line-through text-muted">' + formatUsdLabel(room.list_price) + '</span> / night' +
