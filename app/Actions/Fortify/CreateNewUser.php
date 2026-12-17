@@ -3,6 +3,7 @@
 namespace App\Actions\Fortify;
 
 use App\Models\User;
+use App\Support\SpamProtection;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
@@ -20,6 +21,9 @@ class CreateNewUser implements CreatesNewUsers
      */
     public function create(array $input): User
     {
+        // Same bot check as the site's other public forms (hidden field + minimum fill time).
+        SpamProtection::validateRequest(request());
+
         Validator::make($input, [
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
@@ -33,6 +37,7 @@ class CreateNewUser implements CreatesNewUsers
             'email' => $input['email'],
             'password' => Hash::make($input['password']),
             'role' => User::ROLE_GUEST,
+            'signup_source' => User::SIGNUP_WEBSITE,
             'marketing_opt_in' => ! empty($input['marketing_opt_in']),
             'marketing_consented_at' => ! empty($input['marketing_opt_in']) ? now() : null,
             'marketing_unsubscribe_token' => Str::random(64),

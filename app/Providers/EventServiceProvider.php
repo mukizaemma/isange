@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Http\Middleware\EnsureAccountIsAllowed;
+use Illuminate\Auth\Events\Login;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Auth\Listeners\SendEmailVerificationNotification;
 use Illuminate\Foundation\Support\Providers\EventServiceProvider as ServiceProvider;
@@ -25,7 +27,12 @@ class EventServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        // Remember when this session signed in, so a forced logout can end older sessions.
+        Event::listen(Login::class, function () {
+            if (app()->bound('session.store') && request()->hasSession()) {
+                request()->session()->put(EnsureAccountIsAllowed::SESSION_KEY, now()->timestamp);
+            }
+        });
     }
 
     /**

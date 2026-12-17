@@ -38,8 +38,6 @@
     $home = \App\Support\PageContent::get('home', $pageHeaders ?? collect());
     $hs = $home['sections'];
     $whyCards = array_values(array_filter($hs['why_cards'] ?? [], fn ($c) => trim((string) ($c['title'] ?? '')) !== ''));
-    $eventTypes = array_values(array_filter($hs['events_types'] ?? [], fn ($t) => trim((string) $t) !== ''));
-    $homeExperiences = array_slice(\App\Support\ExperienceCatalog::items($pageHeaders ?? null), 0, 9);
     $today = now()->toDateString();
 @endphp
 
@@ -290,67 +288,8 @@
     </div>
 </section>
 
-{{-- 5. EXPERIENCES --}}
-<section class="isange-section rel z-1 bgc-white">
-    <div class="container">
-        <div class="row g-4 align-items-start">
-            <div class="col-lg-5 wow fadeInUp delay-0-2s">
-                <span class="isange-section__eyebrow">{{ $hs['experiences_eyebrow'] ?? 'Experiences' }}</span>
-                <h2>{{ $hs['experiences_title'] ?? 'Explore Northern Rwanda' }}</h2>
-                <p>{{ $hs['experiences_intro'] ?? 'From iconic gorilla trekking to cultural village visits — we can help arrange your full adventure itinerary.' }}</p>
-                <a href="{{ route('experiences') }}" class="theme-btn mt-3">All experiences <i class="far fa-angle-right"></i></a>
-            </div>
-            <div class="col-lg-7 wow fadeInUp delay-0-3s">
-                <ul class="isange-experience-list isange-experience-list--cart">
-
-                    @foreach ($homeExperiences as $hex)
-                    @php $hex += ['icon' => 'fa-star', 'title' => '']; @endphp
-                    <li class="isange-experience-list__row">
-                        <a href="{{ route('experiences') }}#{{ $hex['id'] }}"><i class="fas {{ $hex['icon'] }}" aria-hidden="true"></i> {{ $hex['title'] }}</a>
-                        <button type="button" class="isange-experience-list__add" title="Add to itinerary"
-                            data-add-experience="{{ $hex['id'] }}"
-                            data-exp-title="{{ $hex['title'] }}"
-                            data-exp-icon="{{ $hex['icon'] }}"
-                            aria-label="Add {{ $hex['title'] }} to cart">+</button>
-                    </li>
-                    @endforeach
-                </ul>
-            </div>
-        </div>
-    </div>
-</section>
-
 {{-- 6. RESTAURANT --}}
 @include('frontend.includes.home-dining-choose-row')
-
-{{-- 7. EVENTS & GARDEN --}}
-<section class="isange-section isange-section--green isange-events-section rel z-1">
-    <div class="container">
-        <div class="row justify-content-center text-center mb-40 wow fadeInUp">
-            <div class="col-lg-8">
-                <span class="isange-section__eyebrow">{{ $hs['events_eyebrow'] ?? 'Events & garden' }}</span>
-                <h2>{{ $hs['events_title'] ?? 'Celebrate in Nature' }}</h2>
-                <p class="mb-0">{{ $hs['events_intro'] ?? '' }}</p>
-                @if (! empty($hs['events_capacity']))
-                <span class="isange-events-capacity">{{ $hs['events_capacity'] }}</span>
-                @endif
-            </div>
-        </div>
-        <div class="row g-3 justify-content-center">
-            @foreach ($eventTypes as $eventType)
-            <div class="col-6 col-md-4 col-lg wow fadeInUp delay-0-2s">
-                <div class="isange-why-card isange-why-card--on-green py-4">
-                    <h3 class="h5 mb-0">{{ $eventType }}</h3>
-                </div>
-            </div>
-            @endforeach
-        </div>
-        <div class="text-center mt-40">
-            <a href="{{ route('contact') }}" class="theme-btn">Plan your event <i class="far fa-angle-right"></i></a>
-            <a href="{{ route('facilities') }}#garden" class="theme-btn style-three ms-sm-2 mt-2 mt-sm-0">Explore our gardens <i class="far fa-angle-right"></i></a>
-        </div>
-    </div>
-</section>
 
 {{-- 8. RESERVE — short booking request; only sends with a valid email --}}
 @include('frontend.includes.reserve-section', ['from' => 'home', 'bookingRooms' => $rooms])

@@ -125,16 +125,6 @@
                                         </div>
                                     @endfor
                                     <div class="row g-2 mt-2">
-                                        <div class="col-md-4"><label class="form-label small">Experiences — eyebrow</label><input type="text" class="form-control form-control-sm" name="pages[home][sections][experiences_eyebrow]" value="{{ $s['experiences_eyebrow'] ?? '' }}"></div>
-                                        <div class="col-md-8"><label class="form-label small">Experiences — title</label><input type="text" class="form-control form-control-sm" name="pages[home][sections][experiences_title]" value="{{ $s['experiences_title'] ?? '' }}"></div>
-                                        <div class="col-12"><label class="form-label small">Experiences intro</label><input type="text" class="form-control form-control-sm" name="pages[home][sections][experiences_intro]" value="{{ $s['experiences_intro'] ?? '' }}"></div>
-                                        <div class="col-md-4"><label class="form-label small">Events — eyebrow</label><input type="text" class="form-control form-control-sm" name="pages[home][sections][events_eyebrow]" value="{{ $s['events_eyebrow'] ?? '' }}"></div>
-                                        <div class="col-md-8"><label class="form-label small">Events — title</label><input type="text" class="form-control form-control-sm" name="pages[home][sections][events_title]" value="{{ $s['events_title'] ?? '' }}"></div>
-                                        <div class="col-md-8"><label class="form-label small">Events — intro</label><input type="text" class="form-control form-control-sm" name="pages[home][sections][events_intro]" value="{{ $s['events_intro'] ?? '' }}"></div>
-                                        <div class="col-md-4"><label class="form-label small">Events — capacity line</label><input type="text" class="form-control form-control-sm" name="pages[home][sections][events_capacity]" value="{{ $s['events_capacity'] ?? '' }}"></div>
-                                        @for ($e = 0; $e < 6; $e++)
-                                            <div class="col-md-2"><input type="text" class="form-control form-control-sm" name="pages[home][sections][events_types][{{ $e }}]" value="{{ ($s['events_types'] ?? [])[$e] ?? '' }}" placeholder="Event type {{ $e + 1 }}"></div>
-                                        @endfor
                                         <div class="col-md-4"><label class="form-label small">Booking form — eyebrow</label><input type="text" class="form-control form-control-sm" name="pages[home][sections][reserve_eyebrow]" value="{{ $s['reserve_eyebrow'] ?? '' }}"></div>
                                         <div class="col-md-8"><label class="form-label small">Booking form — title</label><input type="text" class="form-control form-control-sm" name="pages[home][sections][reserve_title]" value="{{ $s['reserve_title'] ?? '' }}"></div>
                                         <div class="col-md-8"><label class="form-label small">Booking form — intro</label><input type="text" class="form-control form-control-sm" name="pages[home][sections][reserve_intro]" value="{{ $s['reserve_intro'] ?? '' }}"></div>

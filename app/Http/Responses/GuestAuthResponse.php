@@ -16,6 +16,10 @@ class GuestAuthResponse implements LoginResponse, RegisterResponse
         }
 
         $user = $request->user();
+        if ($user && $request->routeIs('register', 'register.store') && ! $user->hasVerifiedEmail()) {
+            return redirect()->route('verification.notice');
+        }
+
         if ($user?->isGuest()) {
             return redirect()->route('booking.checkout');
         }

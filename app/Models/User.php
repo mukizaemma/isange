@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -10,7 +11,7 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
 use Laravel\Jetstream\HasProfilePhoto;
 use Laravel\Sanctum\HasApiTokens;
 
-class User extends Authenticatable
+class User extends Authenticatable implements MustVerifyEmail
 {
     use HasApiTokens;
     use HasFactory;
@@ -24,6 +25,10 @@ class User extends Authenticatable
 
     public const ROLE_GUEST = 'guest';
 
+    public const SIGNUP_DISCOUNT = 'discount';
+
+    public const SIGNUP_WEBSITE = 'website';
+
     public const SUPER_ADMIN_EMAIL = 'admin@iremetech.com';
 
     protected $fillable = [
@@ -31,6 +36,10 @@ class User extends Authenticatable
         'email',
         'password',
         'role',
+        'role_assigned_at',
+        'role_assigned_by',
+        'signup_source',
+        'force_logout_at',
         'email_verified_at',
         'marketing_opt_in',
         'marketing_consented_at',
@@ -52,6 +61,8 @@ class User extends Authenticatable
 
     protected $casts = [
         'email_verified_at' => 'datetime',
+        'role_assigned_at' => 'datetime',
+        'force_logout_at' => 'datetime',
         'marketing_opt_in' => 'boolean',
         'marketing_consented_at' => 'datetime',
         'email_otp_expires_at' => 'datetime',
@@ -98,6 +109,73 @@ class User extends Authenticatable
     public function updateRecipients(): HasMany
     {
         return $this->hasMany(GuestUpdateRecipient::class);
+    }
+
+    /** Staff or admin role given by the super admin (guests are website customers). */
+    public function hasStaffRole(): bool
+    {
+        return in_array((string) $this->role, [self::ROLE_STAFF, self::ROLE_ADMIN], true);
+    }
+
+    public function roleIsApproved(): bool
+    {
+        return $this->isSuperAdmin() || ($this->hasStaffRole() && $this->role_assigned_at !== null);
+    }
+
+    /**
+     * Why this account may not sign in to the staff area, or null when it may.
+     * Guests (website customers) are not affected: they never reach the admin.
+     */
+    public function staffLoginBlockReason(): ?string
+    {
+        if ($this->isSuperAdmin() || $this->isGuest()) {
+            return null;
+        }
+        if ($this->email_verified_at === null) {
+            return 'Please confirm your email address first. We have sent you a new confirmation link.';
+        }
+        if (! $this->roleIsApproved()) {
+            return 'Your account is waiting for the administrator to assign you a role. You can sign in once that is done.';
+        }
+
+        return null;
+    }
+
+    /** Sign the account out everywhere: open sessions on their next request, and "remember me" cookies. */
+    public function forceLogout(): void
+    {
+        $this->forceFill([
+            'force_logout_at' => now(),
+            'remember_token' => \Illuminate\Support\Str::random(60),
+        ])->save();
+    }
+
+    /** "admin", "pending" (staff/admin role not approved yet) or "guest". */
+    public function accessGroup(): string
+    {
+        if ($this->roleIsApproved()) {
+            return 'admin';
+        }
+
+        return $this->hasStaffRole() ? 'pending' : 'guest';
+    }
+
+    /** @return array{label: string, badge: string, hint: string} */
+    public function accountType(): array
+    {
+        if ($this->isSuperAdmin()) {
+            return ['label' => 'Super admin', 'badge' => 'bg-dark', 'hint' => 'Full admin access'];
+        }
+
+        return match ($this->accessGroup()) {
+            'admin' => ['label' => $this->isAdmin() ? 'Admin access' : 'Staff', 'badge' => 'bg-success', 'hint' => 'Approved by the super admin'],
+            'pending' => ['label' => 'Waiting for approval', 'badge' => 'bg-warning text-dark', 'hint' => 'Cannot sign in to the admin yet'],
+            default => match ($this->signup_source) {
+                self::SIGNUP_DISCOUNT => ['label' => 'Discount guest', 'badge' => 'bg-info text-dark', 'hint' => 'Created when requesting the guest discount'],
+                self::SIGNUP_WEBSITE => ['label' => 'Website sign-up', 'badge' => 'bg-secondary', 'hint' => 'Created on the sign-up form'],
+                default => ['label' => 'Guest', 'badge' => 'bg-secondary', 'hint' => 'Website guest (older account)'],
+            },
+        };
     }
 
     public function canManageUsers(): bool

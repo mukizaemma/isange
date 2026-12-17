@@ -43,8 +43,6 @@
 @endif
 @if ($__img)
 <section class="{{ $__bannerClass }} bgs-cover" style="background-image: url('{{ $__img }}');">
-    {{-- Phones show this photo whole instead of the cropped background --}}
-    <img class="page-banner-area__photo" src="{{ $__img }}" alt="" aria-hidden="true" width="1600" height="900">
     <div class="page-banner-area__overlay" aria-hidden="true"></div>
     <div class="container page-banner-area__content">
         <div class="banner-inner text-white">

@@ -13,6 +13,7 @@
 
         <form method="POST" action="{{ route('register') }}" class="space-y-4">
             @csrf
+            <x-human-form-fields />
 
             <div>
                 <x-label for="name" value="{{ __('Name') }}" class="text-neutral-700" />

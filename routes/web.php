@@ -102,6 +102,11 @@ Route::get('/MyCart/{id}', [HomeController::class, 'removeFood'])->name('removeF
 Route::post('/addCart/{id}', [HomeController::class, 'addCart'])->name('addCart');
 Route::post('confirmOrder', [HomeController::class, 'confirmOrder'])->name('confirmOrder');
 
+Route::get('/account/confirm-email/{id}/{hash}', \App\Http\Controllers\EmailConfirmationController::class)
+    ->middleware(['signed', 'throttle:6,1'])
+    ->whereNumber('id')
+    ->name('account.verify-email');
+
 Route::middleware(['auth'])->group(function () {
     Route::get('/account/password', [AccountController::class, 'editPassword'])->name('account.password');
     Route::put('/account/password', [AccountController::class, 'updatePassword'])->name('account.password.update');
@@ -248,6 +253,9 @@ Route::middleware(['auth', 'admin'])->group(function () {
         Route::post('/users/{user}/unverify', [UserManagementController::class, 'unverify'])->name('admin.users.unverify');
         Route::patch('/users/{user}/role', [UserManagementController::class, 'updateRole'])->name('admin.users.role');
         Route::post('/users/{user}/reset-password', [UserManagementController::class, 'resetPassword'])->name('admin.users.reset-password');
+        Route::post('/users/{user}/logout', [UserManagementController::class, 'forceLogout'])->name('admin.users.logout');
+        Route::post('/users-logout-all', [UserManagementController::class, 'forceLogoutAll'])->name('admin.users.logout-all');
+        Route::delete('/users-unverified', [UserManagementController::class, 'destroyUnverified'])->name('admin.users.destroy-unverified');
     });
 
 });
