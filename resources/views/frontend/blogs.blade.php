@@ -24,4 +24,6 @@
     </div>
 </section>
 
+@include('frontend.includes.book-direct-cta')
+
 @endsection

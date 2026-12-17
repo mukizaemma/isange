@@ -46,6 +46,12 @@
             'discount_applied' => false,
         ]];
     });
+    $roomCapacityMap = $rooms->mapWithKeys(fn ($room) => [(string) $room->id => [
+        'name' => $room->roomName,
+        'guests' => $room->maxGuests(),
+        'adults' => (int) ($room->maxAdults ?? 0) ?: null,
+        'children' => (int) ($room->maxChildren ?? 0) ?: null,
+    ]]);
 @endphp
 
 <section class="ma-stay-checkout py-80 rpy-60">
@@ -140,6 +146,9 @@
                             </div>
                         </div>
 
+                        <div id="stay-capacity-note" class="alert alert-danger py-2 px-3 mt-2 mb-0 d-none" role="alert"></div>
+                        <p id="stay-capacity-hint" class="small text-muted mt-2 mb-0 d-none"></p>
+
                         <div class="ma-checkout-stay-nights mt-2 d-none" id="stay-nights-badge">
                             <i class="fas fa-moon" aria-hidden="true"></i>
                             <span id="stay-nights-text">0 nights</span>
@@ -196,7 +205,7 @@
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label" for="guest_email">Email <span class="text-danger" id="guest_email-required">*</span></label>
-                                <input type="email" class="form-control ma-checkout-input" id="guest_email" name="guest_email" value="{{ old('guest_email', $guestAccount?->email) }}" maxlength="255" autocomplete="email">
+                                <input type="email" class="form-control ma-checkout-input js-strict-email @error('guest_email') is-invalid @enderror" id="guest_email" name="guest_email" value="{{ old('guest_email', $guestAccount?->email) }}" maxlength="255" autocomplete="email" inputmode="email" required>
                                 <div class="invalid-feedback">Enter a valid email address.</div>
                             </div>
                             <div class="col-12">
@@ -603,6 +612,15 @@
                 focusFirstInvalid();
                 return false;
             }
+            var capacityError = partyCapacityError();
+            if (capacityError) {
+                markFieldInvalid(stayAdults, capacityError);
+                markFieldInvalid(stayChildren, capacityError);
+                syncCapacityNote();
+                alert(capacityError);
+                focusFirstInvalid();
+                return false;
+            }
             if (options.requireRoom && !IsangeStayCart.hasSelectedRoom()) {
                 alert(
                     'Please select a room before continuing.\n\n' +
@@ -629,7 +647,7 @@
             var email = ((emailEl && emailEl.value) || '').trim();
             var channel = getPayAtHotelChannel();
             var phoneOk = phoneDigits.length >= 8;
-            var emailOk = !!email && email.indexOf('@') >= 1;
+            var emailOk = window.IsangeEmail ? window.IsangeEmail.isValid(email) : (!!email && email.indexOf('@') >= 1);
             var missing = [];
 
             if (!firstName) {
@@ -641,20 +659,14 @@
                 missing.push('last name');
             }
 
-            if (channel === 'whatsapp') {
-                if (!phoneOk) {
-                    markFieldInvalid(phoneEl, 'Enter a valid WhatsApp mobile number.');
-                    missing.push('mobile number');
-                }
-            } else if (channel === 'email') {
-                if (!emailOk) {
-                    markFieldInvalid(emailEl, 'Enter a valid email address.');
-                    missing.push('email');
-                }
-            } else if (!phoneOk && !emailOk) {
-                markFieldInvalid(phoneEl, 'Enter a mobile number or email so we can reach you.');
-                markFieldInvalid(emailEl, 'Enter a mobile number or email so we can reach you.');
-                missing.push('mobile number or email');
+            // A valid email is required for every booking, whichever channel sends it.
+            if (!emailOk) {
+                markFieldInvalid(emailEl, email ? 'Enter a valid email address, like name@example.com.' : 'Email is required.');
+                missing.push(email ? 'a valid email address' : 'email');
+            }
+            if (channel === 'whatsapp' && !phoneOk) {
+                markFieldInvalid(phoneEl, 'Enter a valid WhatsApp mobile number.');
+                missing.push('mobile number');
             }
 
             if (missing.length) {
@@ -853,6 +865,80 @@
             }
         }
 
+        var roomCapacity = @json($roomCapacityMap);
+        var capacityNote = document.getElementById('stay-capacity-note');
+        var capacityHint = document.getElementById('stay-capacity-hint');
+
+        function plural(n, one, many) {
+            return n + ' ' + (n === 1 ? one : many);
+        }
+
+        function selectedRoomCapacities() {
+            return IsangeStayCart.get().rooms
+                .filter(function (room) { return room && room.room_id; })
+                .map(function (room) { return roomCapacity[String(room.room_id)] || null; });
+        }
+
+        function sumLimit(rooms, key) {
+            if (!rooms.length || rooms.some(function (r) { return !r || !r[key]; })) {
+                return null;
+            }
+            return rooms.reduce(function (total, r) { return total + r[key]; }, 0);
+        }
+
+        // Mirrors Room::partyCapacityError: the party shares the rooms, so limits add up.
+        function partyCapacityError() {
+            var rooms = selectedRoomCapacities();
+            if (!rooms.length) return '';
+            var adults = parseInt(stayAdults ? stayAdults.value : 0, 10) || 0;
+            var children = parseInt(stayChildren ? stayChildren.value : 0, 10) || 0;
+            var where = rooms.length === 1 && rooms[0] ? rooms[0].name : 'The ' + rooms.length + ' rooms you chose';
+            var maxGuests = sumLimit(rooms, 'guests');
+            if (maxGuests !== null && adults + children > maxGuests) {
+                return where + (rooms.length === 1 ? ' sleeps' : ' sleep') + ' up to ' + plural(maxGuests, 'guest', 'guests') +
+                    ' in total, and you entered ' + (adults + children) + '. Reduce the guests or add another room.';
+            }
+            var maxAdults = sumLimit(rooms, 'adults');
+            if (maxAdults !== null && adults > maxAdults) {
+                return where + (rooms.length === 1 ? ' allows' : ' allow') + ' up to ' + plural(maxAdults, 'adult', 'adults') + '.';
+            }
+            var maxChildren = sumLimit(rooms, 'children');
+            if (maxChildren !== null && children > maxChildren) {
+                return where + (rooms.length === 1 ? ' allows' : ' allow') + ' up to ' + plural(maxChildren, 'child', 'children') + '.';
+            }
+            return '';
+        }
+
+        function syncCapacityNote() {
+            var error = partyCapacityError();
+            if (capacityNote) {
+                capacityNote.textContent = error;
+                capacityNote.classList.toggle('d-none', !error);
+            }
+            var maxGuests = sumLimit(selectedRoomCapacities(), 'guests');
+            if (capacityHint) {
+                capacityHint.textContent = maxGuests !== null && !error
+                    ? 'Your room selection sleeps up to ' + plural(maxGuests, 'guest', 'guests') + '.'
+                    : '';
+                capacityHint.classList.toggle('d-none', !capacityHint.textContent);
+            }
+            [stayAdults, stayChildren].forEach(function (el) {
+                if (!el) return;
+                el.classList.toggle('is-invalid', !!error);
+                if (error) {
+                    el.setAttribute('aria-invalid', 'true');
+                } else {
+                    el.removeAttribute('aria-invalid');
+                }
+            });
+            return error;
+        }
+
+        document.addEventListener('isange:stay-cart-changed', syncCapacityNote);
+        [stayAdults, stayChildren].forEach(function (el) {
+            if (el) el.addEventListener('input', syncCapacityNote);
+        });
+
         function readStayFields() {
             return {
                 check_in: stayCheckIn ? stayCheckIn.value : '',
@@ -917,7 +1003,7 @@
             var hintEl = document.getElementById('pay-at-hotel-channel-hint');
             var channel = getPayAtHotelChannel();
             var needPhone = channel === 'whatsapp';
-            var needEmail = channel === 'email';
+            var needEmail = true;
 
             if (hintEl) {
                 if (channel === 'whatsapp') {
@@ -925,7 +1011,7 @@
                 } else if (channel === 'email') {
                     hintEl.textContent = 'We will email you an acknowledgement right away, then a confirmation once the hotel approves your reservation.';
                 } else {
-                    hintEl.textContent = 'Choose WhatsApp or email — only that contact detail is required to submit.';
+                    hintEl.textContent = 'Choose WhatsApp or email to send your request. We always need a valid email to confirm your booking.';
                 }
             }
 
@@ -951,7 +1037,7 @@
                 return true;
             }
             if (channel === 'email') {
-                if (!email || email.indexOf('@') < 1) {
+                if (!(window.IsangeEmail ? window.IsangeEmail.isValid(email) : email.indexOf('@') >= 1)) {
                     markFieldInvalid(emailField, 'Enter a valid email address to submit via email.');
                     alert('Enter a valid email address to submit via email.');
                     focusFirstInvalid();
@@ -1228,8 +1314,23 @@
             radio.addEventListener('change', syncPaymentPanels);
         });
 
+        // Dates and guests from the home page booking bar (?check_in=…&check_out=…&adults=…&children=…).
+        (function applyStayFromQuery() {
+            var params = new URLSearchParams(window.location.search);
+            var checkIn = params.get('check_in') || '';
+            var checkOut = params.get('check_out') || '';
+            var iso = /^\d{4}-\d{2}-\d{2}$/;
+            if (!iso.test(checkIn) || !iso.test(checkOut) || checkOut <= checkIn) return;
+            var stay = { check_in: checkIn, check_out: checkOut };
+            if (params.has('adults')) stay.adults = params.get('adults');
+            if (params.has('children')) stay.children = params.get('children');
+            IsangeStayCart.setStay(stay);
+            refreshStayPrices();
+        })();
+
         IsangeStayCart.onChange(renderSummary);
         renderSummary();
+        syncCapacityNote();
 
         if (stayCheckIn && stayCheckOut && !stayCheckIn.value) {
             stayCheckIn.value = today;
@@ -1297,7 +1398,8 @@
                 el.removeAttribute('aria-invalid');
             });
         });
-        [stayCheckIn, stayCheckOut, stayAdults].forEach(function (el) {
+        // Adults and children are re-checked against room capacity by syncCapacityNote.
+        [stayCheckIn, stayCheckOut].forEach(function (el) {
             if (!el) return;
             el.addEventListener('change', function () {
                 el.classList.remove('is-invalid');

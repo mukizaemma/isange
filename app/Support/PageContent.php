@@ -15,7 +15,7 @@ class PageContent
         $row = $headers->get($pageKey);
         $defaults = PageContentDefaults::all()[$pageKey] ?? [];
 
-        $sections = array_replace_recursive(
+        $sections = self::mergeSections(
             $defaults['sections'] ?? [],
             is_array($row?->sections_json) ? $row->sections_json : []
         );
@@ -42,6 +42,23 @@ class PageContent
         $data = self::get($pageKey, $headers);
 
         return $data[$field] ?? null;
+    }
+
+    /**
+     * Saved values win over defaults. A saved list (cards, bullet lines) replaces
+     * the default list whole, so items removed in admin stay removed.
+     */
+    private static function mergeSections(array $defaults, array $saved): array
+    {
+        foreach ($saved as $key => $value) {
+            if (is_array($value) && ! array_is_list($value) && is_array($defaults[$key] ?? null) && ! array_is_list($defaults[$key])) {
+                $defaults[$key] = self::mergeSections($defaults[$key], $value);
+            } else {
+                $defaults[$key] = $value;
+            }
+        }
+
+        return $defaults;
     }
 
     private static function firstNonEmpty(?string ...$values): ?string

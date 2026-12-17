@@ -22,4 +22,6 @@
 
 @include('frontend.layouts.gallery')
 
+@include('frontend.includes.book-direct-cta')
+
 @endsection

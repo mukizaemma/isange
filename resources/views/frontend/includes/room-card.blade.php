@@ -10,6 +10,9 @@
             <a href="{{ route('singleRoom', ['slug' => $room->slug]) }}">{{ $room->roomName }}</a>
         </h3>
         @include('frontend.includes.room-price', ['room' => $room])
+        @if ($room->maxGuests())
+            <p class="home-room-card__sleeps"><i class="fas fa-user-friends" aria-hidden="true"></i> Sleeps up to {{ $room->maxGuests() }} {{ \Illuminate\Support\Str::plural('guest', $room->maxGuests()) }}</p>
+        @endif
         @if (! empty(trim(strip_tags($room->description ?? ''))))
             <p class="home-room-card__desc text-muted mb-3 flex-grow-1">
                 {!! \Illuminate\Support\Str::limit(strip_tags($room->description), 160) !!}

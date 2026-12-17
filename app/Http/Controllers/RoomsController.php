@@ -110,6 +110,7 @@ class RoomsController extends Controller
             'size' => $validated['size'] ?? null,
             'maxAdults' => $validated['maxAdults'] ?? null,
             'maxChildren' => $validated['maxChildren'] ?? null,
+            'max_guests' => (int) $validated['max_guests'],
             'description' => $validated['description'] ?? '',
             'image' => $fileName,
         ]);
@@ -166,6 +167,7 @@ class RoomsController extends Controller
         $room->size = $validated['size'] ?? null;
         $room->maxAdults = $validated['maxAdults'] ?? null;
         $room->maxChildren = $validated['maxChildren'] ?? null;
+        $room->max_guests = (int) $validated['max_guests'];
         $room->description = $validated['description'] ?? '';
 
         $room->save();
@@ -457,8 +459,17 @@ class RoomsController extends Controller
                 },
             ],
             'size' => 'nullable|string|max:64',
-            'maxAdults' => 'nullable|string|max:32',
-            'maxChildren' => 'nullable|string|max:32',
+            'maxAdults' => 'nullable|integer|min:1|max:50',
+            'maxChildren' => 'nullable|integer|min:0|max:50',
+            'max_guests' => [
+                'required', 'integer', 'min:1', 'max:50',
+                function (string $attribute, mixed $value, \Closure $fail) use ($request): void {
+                    $adults = (int) $request->input('maxAdults');
+                    if ($adults > 0 && $adults > (int) $value) {
+                        $fail('Max adults cannot be more than max guests.');
+                    }
+                },
+            ],
             'description' => 'nullable|string',
             'amenity_options' => 'nullable|array',
             'amenity_options.*' => 'integer|exists:hotel_amenity_options,id',
@@ -476,6 +487,11 @@ class RoomsController extends Controller
             'image.mimes' => 'The cover image must be JPEG, PNG, GIF, or WebP.',
             'image.max' => 'The cover image may not be larger than 10 MB.',
             'roomName.required' => 'Please enter a room name.',
+            'max_guests.required' => 'Enter the most guests (adults and children) this room can sleep.',
+            'max_guests.integer' => 'Max guests must be a whole number.',
+            'max_guests.min' => 'Max guests must be at least 1.',
+            'maxAdults.integer' => 'Max adults must be a whole number.',
+            'maxChildren.integer' => 'Max children must be a whole number.',
             'accommodation_type.required' => 'Please choose a listing type (room or apartment).',
             'accommodation_type.in' => 'Listing type must be room or apartment.',
         ];

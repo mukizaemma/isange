@@ -1,8 +1,11 @@
 <section class="facility-grid-section isange-section">
     <div class="container">
+        @php $facilitiesSections = \App\Support\PageContent::get('facilities', $pageHeaders ?? collect())['sections']; @endphp
         <div class="section-title text-center mb-5">
-            <h2>Our Facilities</h2>
-            <p class="text-muted mb-0">Eco-friendly spaces designed for comfort, events, and unforgettable stays near Volcanoes National Park</p>
+            <h2>{{ $facilitiesSections['grid_title'] ?? 'Our Facilities' }}</h2>
+            @if (! empty($facilitiesSections['grid_intro']))
+                <p class="isange-section__lead mb-0">{{ $facilitiesSections['grid_intro'] }}</p>
+            @endif
         </div>
         <div class="row g-4 align-items-stretch">
             @foreach ($facilities as $rs)

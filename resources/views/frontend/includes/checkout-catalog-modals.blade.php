@@ -45,6 +45,11 @@
                                     @else
                                         <p class="ma-checkout-pick-item__meta small text-muted mb-0">Rate on request</p>
                                     @endif
+                                    @if ($r->maxGuests())
+                                        <p class="ma-checkout-pick-item__meta small text-muted mb-0">
+                                            <i class="fas fa-user-friends me-1" aria-hidden="true"></i>Sleeps up to {{ $r->maxGuests() }} {{ \Illuminate\Support\Str::plural('guest', $r->maxGuests()) }}
+                                        </p>
+                                    @endif
                                 </div>
                                 <button type="button" class="btn btn-sm theme-btn ma-checkout-pick-item__add"
                                     data-checkout-add-room

@@ -15,6 +15,8 @@
 
 @include('frontend.includes.page-header', ['pageKey' => 'about'])
 
+@include('frontend.includes.highlights-strip')
+
 <section class="who-we-are-area pb-60 rpb-40 rel z-1 isange-section--cream">
     <div class="container">
         <div class="{{ ! empty($aboutSideImage) ? 'isange-about-split' : 'row' }}">
@@ -34,7 +36,7 @@
                     </div>
                     <div class="isange-about-actions d-flex flex-wrap gap-3">
                         <a class="theme-btn" href="{{ route('future4kids') }}">Our impact mission <i class="far fa-angle-right"></i></a>
-                        <a class="theme-btn style-three" href="{{ route('room.booking') }}">Book now <i class="far fa-angle-right"></i></a>
+                        <a class="theme-btn style-three" href="#reserve">Book now <i class="far fa-angle-right"></i></a>
                     </div>
                 </div>
             </div>
@@ -71,5 +73,9 @@
 </section>
 
 @include('frontend.includes.youtube-stories-widget', ['variant' => 'white'])
+
+@include('frontend.includes.reserve-section', ['from' => 'about'])
+
+@include('frontend.includes.book-direct-cta', ['bookHref' => '#reserve'])
 
 @endsection

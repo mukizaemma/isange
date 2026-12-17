@@ -251,15 +251,29 @@
                                                 </div>
                                                 <div class="col-md-3">
                                                     <label for="quantity">Room Size</label>
-                                                    <input type="text" id="quantity" class="form-control" placeholder="How big is the room?" name="size">
+                                                    <input type="text" id="quantity" class="form-control" placeholder="How big is the room?" name="size" value="{{ old('size') }}">
                                                 </div>
-                                                <div class="col-md-3">
+                                                <div class="col-md-2">
+                                                    <label for="max_guests">Max Guests <span class="text-danger">*</span></label>
+                                                    <input type="number" id="max_guests" class="form-control @error('max_guests') is-invalid @enderror" placeholder="e.g. 2" name="max_guests" min="1" max="50" step="1" value="{{ old('max_guests') }}" required>
+                                                    <small class="text-muted">Adults + children combined</small>
+                                                    @error('max_guests')
+                                                        <div class="invalid-feedback">{{ $message }}</div>
+                                                    @enderror
+                                                </div>
+                                                <div class="col-md-2">
                                                     <label for="maxAdults">Max Adults</label>
-                                                    <input type="text" id="maxAdults" class="form-control" placeholder="Maximum Adults Occupation" name="maxAdults">
+                                                    <input type="number" id="maxAdults" class="form-control @error('maxAdults') is-invalid @enderror" placeholder="Optional" name="maxAdults" min="1" max="50" step="1" value="{{ old('maxAdults') }}">
+                                                    @error('maxAdults')
+                                                        <div class="invalid-feedback">{{ $message }}</div>
+                                                    @enderror
                                                 </div>
-                                                <div class="col-md-3">
+                                                <div class="col-md-2">
                                                     <label for="maxChildren">Max Children</label>
-                                                    <input type="text" id="maxChildren" class="form-control" placeholder="Maximum Children Occupation" name="maxChildren">
+                                                    <input type="number" id="maxChildren" class="form-control @error('maxChildren') is-invalid @enderror" placeholder="Optional" name="maxChildren" min="0" max="50" step="1" value="{{ old('maxChildren') }}">
+                                                    @error('maxChildren')
+                                                        <div class="invalid-feedback">{{ $message }}</div>
+                                                    @enderror
                                                 </div>
                                             </div>
                                     
@@ -379,7 +393,7 @@
 @section('scripts')
 <script>
 $(document).ready(function () {
-    @if ($errors->hasAny(['image', 'roomName', 'accommodation_type', 'price', 'price_rwf', 'discount_enabled', 'discount_type', 'discount_value', 'size', 'maxAdults', 'maxChildren', 'description']))
+    @if ($errors->hasAny(['image', 'roomName', 'accommodation_type', 'price', 'price_rwf', 'discount_enabled', 'discount_type', 'discount_value', 'size', 'max_guests', 'maxAdults', 'maxChildren', 'description']))
         var roomModal = document.getElementById('RoomModal');
         if (roomModal) {
             bootstrap.Modal.getOrCreateInstance(roomModal).show();

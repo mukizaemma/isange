@@ -94,6 +94,17 @@
                                     <hr>
                                     <h6 class="fw-semibold">Home page sections</h6>
                                     <div class="row g-2 mb-3">
+                                        <div class="col-12"><label class="form-label small">Booking bar under the slider — title</label><input type="text" class="form-control form-control-sm" name="pages[home][sections][booking_bar_title]" value="{{ $s['booking_bar_title'] ?? '' }}"></div>
+                                    </div>
+                                    <p class="small text-muted mb-2">Highlights strip under the booking bar (short figure + label, e.g. “15 min” / “drive to the Volcanoes National Park office”)</p>
+                                    @for ($h = 0; $h < 4; $h++)
+                                        @php $hl = ($s['highlights'] ?? [])[$h] ?? []; @endphp
+                                        <div class="row g-2 mb-2">
+                                            <div class="col-md-3"><input type="text" class="form-control form-control-sm" name="pages[home][sections][highlights][{{ $h }}][value]" value="{{ $hl['value'] ?? '' }}" placeholder="15 min"></div>
+                                            <div class="col-md-9"><input type="text" class="form-control form-control-sm" name="pages[home][sections][highlights][{{ $h }}][label]" value="{{ $hl['label'] ?? '' }}" placeholder="Label"></div>
+                                        </div>
+                                    @endfor
+                                    <div class="row g-2 mb-3 mt-1">
                                         <div class="col-md-4"><label class="form-label small">About block — eyebrow</label><input type="text" class="form-control form-control-sm" name="pages[home][sections][about_eyebrow]" value="{{ $s['about_eyebrow'] ?? '' }}"></div>
                                         <div class="col-md-8"><label class="form-label small">About block — title</label><input type="text" class="form-control form-control-sm" name="pages[home][sections][about_title]" value="{{ $s['about_title'] ?? '' }}"></div>
                                         <div class="col-md-4"><label class="form-label small">Accommodation — eyebrow</label><input type="text" class="form-control form-control-sm" name="pages[home][sections][accommodation_eyebrow]" value="{{ $s['accommodation_eyebrow'] ?? '' }}"></div>
@@ -103,8 +114,9 @@
                                         <div class="col-md-4"><label class="form-label small">Why stay — eyebrow</label><input type="text" class="form-control form-control-sm" name="pages[home][sections][why_eyebrow]" value="{{ $s['why_eyebrow'] ?? '' }}"></div>
                                         <div class="col-md-8"><label class="form-label small">Why stay — title</label><input type="text" class="form-control form-control-sm" name="pages[home][sections][why_title]" value="{{ $s['why_title'] ?? '' }}"></div>
                                     </div>
-                                    <p class="small text-muted mb-2">Why stay cards (icon class e.g. fa-leaf)</p>
-                                    @for ($w = 0; $w < 4; $w++)
+                                    <div class="mb-2"><label class="form-label small">Why stay — intro</label><input type="text" class="form-control form-control-sm" name="pages[home][sections][why_intro]" value="{{ $s['why_intro'] ?? '' }}"></div>
+                                    <p class="small text-muted mb-2">Why stay cards — up to 8 (Font Awesome icon class, e.g. fa-leaf, fa-tags, fa-clock, fa-dove). Leave a row empty to hide it.</p>
+                                    @for ($w = 0; $w < 8; $w++)
                                         @php $card = ($s['why_cards'] ?? [])[$w] ?? []; @endphp
                                         <div class="row g-2 mb-2">
                                             <div class="col-md-2"><input type="text" class="form-control form-control-sm" name="pages[home][sections][why_cards][{{ $w }}][icon]" value="{{ $card['icon'] ?? '' }}" placeholder="fa-leaf"></div>
@@ -116,6 +128,20 @@
                                         <div class="col-md-4"><label class="form-label small">Experiences — eyebrow</label><input type="text" class="form-control form-control-sm" name="pages[home][sections][experiences_eyebrow]" value="{{ $s['experiences_eyebrow'] ?? '' }}"></div>
                                         <div class="col-md-8"><label class="form-label small">Experiences — title</label><input type="text" class="form-control form-control-sm" name="pages[home][sections][experiences_title]" value="{{ $s['experiences_title'] ?? '' }}"></div>
                                         <div class="col-12"><label class="form-label small">Experiences intro</label><input type="text" class="form-control form-control-sm" name="pages[home][sections][experiences_intro]" value="{{ $s['experiences_intro'] ?? '' }}"></div>
+                                        <div class="col-md-4"><label class="form-label small">Events — eyebrow</label><input type="text" class="form-control form-control-sm" name="pages[home][sections][events_eyebrow]" value="{{ $s['events_eyebrow'] ?? '' }}"></div>
+                                        <div class="col-md-8"><label class="form-label small">Events — title</label><input type="text" class="form-control form-control-sm" name="pages[home][sections][events_title]" value="{{ $s['events_title'] ?? '' }}"></div>
+                                        <div class="col-md-8"><label class="form-label small">Events — intro</label><input type="text" class="form-control form-control-sm" name="pages[home][sections][events_intro]" value="{{ $s['events_intro'] ?? '' }}"></div>
+                                        <div class="col-md-4"><label class="form-label small">Events — capacity line</label><input type="text" class="form-control form-control-sm" name="pages[home][sections][events_capacity]" value="{{ $s['events_capacity'] ?? '' }}"></div>
+                                        @for ($e = 0; $e < 6; $e++)
+                                            <div class="col-md-2"><input type="text" class="form-control form-control-sm" name="pages[home][sections][events_types][{{ $e }}]" value="{{ ($s['events_types'] ?? [])[$e] ?? '' }}" placeholder="Event type {{ $e + 1 }}"></div>
+                                        @endfor
+                                        <div class="col-md-4"><label class="form-label small">Booking form — eyebrow</label><input type="text" class="form-control form-control-sm" name="pages[home][sections][reserve_eyebrow]" value="{{ $s['reserve_eyebrow'] ?? '' }}"></div>
+                                        <div class="col-md-8"><label class="form-label small">Booking form — title</label><input type="text" class="form-control form-control-sm" name="pages[home][sections][reserve_title]" value="{{ $s['reserve_title'] ?? '' }}"></div>
+                                        <div class="col-md-8"><label class="form-label small">Booking form — intro</label><input type="text" class="form-control form-control-sm" name="pages[home][sections][reserve_intro]" value="{{ $s['reserve_intro'] ?? '' }}"></div>
+                                        <div class="col-md-4"><label class="form-label small">Booking form — note under button</label><input type="text" class="form-control form-control-sm" name="pages[home][sections][reserve_note]" value="{{ $s['reserve_note'] ?? '' }}"></div>
+                                        <div class="col-12"><p class="small text-muted mb-0">The ticked list beside the booking form uses the <strong>Booking</strong> tab’s “Benefits of booking with us” lines.</p></div>
+                                        <div class="col-md-4"><label class="form-label small">Reviews — title</label><input type="text" class="form-control form-control-sm" name="pages[home][sections][reviews_title]" value="{{ $s['reviews_title'] ?? '' }}"></div>
+                                        <div class="col-md-8"><label class="form-label small">Reviews — text (links come from Settings → TripAdvisor / Google)</label><input type="text" class="form-control form-control-sm" name="pages[home][sections][reviews_text]" value="{{ $s['reviews_text'] ?? '' }}"></div>
                                         <div class="col-md-6"><label class="form-label small">CTA — title</label><input type="text" class="form-control form-control-sm" name="pages[home][sections][cta_title]" value="{{ $s['cta_title'] ?? '' }}"></div>
                                         <div class="col-md-6"><label class="form-label small">CTA — text</label><input type="text" class="form-control form-control-sm" name="pages[home][sections][cta_text]" value="{{ $s['cta_text'] ?? '' }}"></div>
                                     </div>
@@ -147,6 +173,12 @@
                                             <div class="col-md-5"><input type="text" class="form-control form-control-sm" name="pages[experiences][sections][items][{{ $e }}][text]" value="{{ $item['text'] ?? '' }}" placeholder="Description"></div>
                                         </div>
                                     @endfor
+                                    <h6 class="fw-semibold mt-3">Booking form section on this page</h6>
+                                    <div class="row g-2 mb-3">
+                                        <div class="col-md-4"><label class="form-label small">Eyebrow</label><input type="text" class="form-control form-control-sm" name="pages[experiences][sections][reserve_eyebrow]" value="{{ $s['reserve_eyebrow'] ?? '' }}"></div>
+                                        <div class="col-md-8"><label class="form-label small">Title</label><input type="text" class="form-control form-control-sm" name="pages[experiences][sections][reserve_title]" value="{{ $s['reserve_title'] ?? '' }}"></div>
+                                        <div class="col-12"><label class="form-label small">Intro</label><input type="text" class="form-control form-control-sm" name="pages[experiences][sections][reserve_intro]" value="{{ $s['reserve_intro'] ?? '' }}"></div>
+                                    </div>
                                 @endif
 
                                 @if ($tabKey === 'future4kids')
@@ -203,7 +235,20 @@
                                             <textarea class="form-control" name="pages[rooms][sections][apartments_intro]" rows="2">{{ $s['apartments_intro'] ?? '' }}</textarea>
                                         </div>
                                     </div>
-                                    <p class="small text-muted mb-0">Listings are managed under <strong>Rooms</strong> in the sidebar. The shared banner image above applies to both tabs.</p>
+                                    <h6 class="fw-semibold">“Included with your room” strip</h6>
+                                    <div class="row g-2 mb-2">
+                                        <div class="col-md-4"><label class="form-label small">Eyebrow</label><input type="text" class="form-control form-control-sm" name="pages[rooms][sections][included_eyebrow]" value="{{ $s['included_eyebrow'] ?? '' }}"></div>
+                                        <div class="col-md-8"><label class="form-label small">Title</label><input type="text" class="form-control form-control-sm" name="pages[rooms][sections][included_title]" value="{{ $s['included_title'] ?? '' }}"></div>
+                                    </div>
+                                    <p class="small text-muted mb-2">Items (Font Awesome icon e.g. fa-wifi, and a short label). Leave a row empty to hide it.</p>
+                                    @for ($inc = 0; $inc < 8; $inc++)
+                                        @php $incItem = ($s['included_items'] ?? [])[$inc] ?? []; @endphp
+                                        <div class="row g-2 mb-2">
+                                            <div class="col-md-3"><input type="text" class="form-control form-control-sm" name="pages[rooms][sections][included_items][{{ $inc }}][icon]" value="{{ $incItem['icon'] ?? '' }}" placeholder="fa-wifi"></div>
+                                            <div class="col-md-9"><input type="text" class="form-control form-control-sm" name="pages[rooms][sections][included_items][{{ $inc }}][title]" value="{{ $incItem['title'] ?? '' }}" placeholder="Free Wi-Fi"></div>
+                                        </div>
+                                    @endfor
+                                    <p class="small text-muted mb-0">Listings are managed under <strong>Rooms</strong> in the sidebar. The shared banner image above applies to both tabs. The booking form and closing banner on this page use the texts from the <strong>Home</strong> tab.</p>
                                 @endif
 
                                 @if ($tabKey === 'booking')
@@ -228,6 +273,30 @@
                                     <div class="mb-3">
                                         <label class="form-label">Benefits list (one line per item)</label>
                                         <textarea class="form-control font-monospace" name="pages[booking][sections][benefits_lines_text]" rows="10">{{ $benefitsLinesForTextarea }}</textarea>
+                                    </div>
+                                @endif
+
+                                @if ($tabKey === 'facilities')
+                                    <hr>
+                                    <div class="row g-2 mb-3">
+                                        <div class="col-md-5"><label class="form-label small">Facilities list — title</label><input type="text" class="form-control form-control-sm" name="pages[facilities][sections][grid_title]" value="{{ $s['grid_title'] ?? '' }}"></div>
+                                        <div class="col-md-7"><label class="form-label small">Facilities list — intro</label><input type="text" class="form-control form-control-sm" name="pages[facilities][sections][grid_intro]" value="{{ $s['grid_intro'] ?? '' }}"></div>
+                                    </div>
+                                @endif
+
+                                @if ($tabKey === 'contact')
+                                    <hr>
+                                    <h6 class="fw-semibold">Booking channels box</h6>
+                                    <div class="row g-2 mb-3">
+                                        <div class="col-md-4"><label class="form-label small">Eyebrow</label><input type="text" class="form-control form-control-sm" name="pages[contact][sections][channels_eyebrow]" value="{{ $s['channels_eyebrow'] ?? '' }}"></div>
+                                        <div class="col-md-8"><label class="form-label small">Title</label><input type="text" class="form-control form-control-sm" name="pages[contact][sections][channels_title]" value="{{ $s['channels_title'] ?? '' }}"></div>
+                                        <div class="col-12"><label class="form-label small">Intro</label><input type="text" class="form-control form-control-sm" name="pages[contact][sections][channels_intro]" value="{{ $s['channels_intro'] ?? '' }}"></div>
+                                    </div>
+                                    <h6 class="fw-semibold mt-3">Booking form section</h6>
+                                    <div class="row g-2 mb-3">
+                                        <div class="col-md-4"><label class="form-label small">Eyebrow</label><input type="text" class="form-control form-control-sm" name="pages[contact][sections][reserve_eyebrow]" value="{{ $s['reserve_eyebrow'] ?? '' }}"></div>
+                                        <div class="col-md-8"><label class="form-label small">Title</label><input type="text" class="form-control form-control-sm" name="pages[contact][sections][reserve_title]" value="{{ $s['reserve_title'] ?? '' }}"></div>
+                                        <div class="col-12"><label class="form-label small">Intro</label><input type="text" class="form-control form-control-sm" name="pages[contact][sections][reserve_intro]" value="{{ $s['reserve_intro'] ?? '' }}"></div>
                                     </div>
                                 @endif
 

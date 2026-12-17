@@ -559,7 +559,7 @@
         
         // ## Nice Select
         if ($.fn.niceSelect) {
-            $('select').niceSelect();
+            $('select').not('.js-native-select').niceSelect();
         }
 
         window.maInitGalleryMasonryIfPresent = function () {
@@ -938,7 +938,7 @@
             }
         });
         if ($.fn.niceSelect) {
-            $c.find('select').niceSelect();
+            $c.find('select').not('.js-native-select').niceSelect();
         }
 
         if ($.fn.magnificPopup) {

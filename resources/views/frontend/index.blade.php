@@ -37,8 +37,10 @@
     $homeHeroImage = $slides->first()?->imageUrl();
     $home = \App\Support\PageContent::get('home', $pageHeaders ?? collect());
     $hs = $home['sections'];
-    $whyCards = $hs['why_cards'] ?? [];
-    $eventTypes = $hs['events_types'] ?? [];
+    $whyCards = array_values(array_filter($hs['why_cards'] ?? [], fn ($c) => trim((string) ($c['title'] ?? '')) !== ''));
+    $eventTypes = array_values(array_filter($hs['events_types'] ?? [], fn ($t) => trim((string) $t) !== ''));
+    $homeExperiences = array_slice(\App\Support\ExperienceCatalog::items($pageHeaders ?? null), 0, 9);
+    $today = now()->toDateString();
 @endphp
 
 @if (! empty($homeHeroImage))
@@ -81,7 +83,7 @@
                                         <p class="isange-hero__caption">{{ $slide->subheading }}</p>
                                     @endif
                                     <div class="isange-hero__actions">
-                                        <a href="{{ route('room.booking') }}" class="theme-btn">Book Your Stay <i class="far fa-angle-right"></i></a>
+                                        <a href="#reserve" class="theme-btn">Book Your Stay <i class="far fa-angle-right"></i></a>
                                         <a href="https://www.future4kids.at/" class="theme-btn style-three" target="_blank" rel="noopener noreferrer">Future 4 Kids <i class="fas fa-external-link-alt"></i></a>
                                     </div>
                                 </div>
@@ -128,6 +130,37 @@
     @endif
 </section>
 
+{{-- 1b. BOOKING BAR — dates carry over to the booking page --}}
+<section class="isange-booking-bar rel z-2" aria-labelledby="booking-bar-title">
+    <div class="container">
+        <form class="isange-booking-bar__card wow fadeInUp delay-0-1s" method="get" action="{{ route('booking.checkout') }}">
+            <h2 class="isange-booking-bar__title" id="booking-bar-title">{{ $hs['booking_bar_title'] ?? 'Check dates & book direct' }}</h2>
+            <div class="isange-booking-bar__fields">
+                <label class="isange-field">
+                    <span class="isange-field__label">Check-in</span>
+                    <input type="date" name="check_in" min="{{ $today }}" required class="isange-field__input js-date-in">
+                </label>
+                <label class="isange-field">
+                    <span class="isange-field__label">Check-out</span>
+                    <input type="date" name="check_out" min="{{ $today }}" required class="isange-field__input js-date-out">
+                </label>
+                <label class="isange-field isange-field--narrow">
+                    <span class="isange-field__label">Adults</span>
+                    <input type="number" name="adults" min="1" max="20" value="2" required class="isange-field__input">
+                </label>
+                <label class="isange-field isange-field--narrow">
+                    <span class="isange-field__label">Children</span>
+                    <input type="number" name="children" min="0" max="20" value="0" class="isange-field__input">
+                </label>
+                <button type="submit" class="theme-btn isange-booking-bar__submit">Check availability <i class="far fa-angle-right" aria-hidden="true"></i></button>
+            </div>
+        </form>
+    </div>
+</section>
+
+{{-- 1c. HIGHLIGHTS --}}
+@include('frontend.includes.highlights-strip')
+
 {{-- 2. ABOUT --}}
 <section class="isange-section isange-section--cream rel z-1">
     <div class="container">
@@ -140,7 +173,7 @@
                 ])
             @endif
             <div class="{{ $welcomeImage ? 'isange-about-copy' : 'col-12' }} wow fadeInUp delay-0-2s">
-                {{-- <span class="isange-section__eyebrow">{{ $hs['about_eyebrow'] ?? 'About us' }}</span> --}}
+                <span class="isange-section__eyebrow">{{ $hs['about_eyebrow'] ?? 'About us' }}</span>
                 <h2>{{ $hs['about_title'] ?? 'Welcome to Isange Paradise' }}</h2>
                 @if (count($welcomePreview) > 0)
                     <div class="welcome-prose isange-about-excerpt mb-3">
@@ -165,7 +198,7 @@
     <div class="container">
         <div class="row justify-content-center">
             <div class="col-xl-8 col-lg-10 text-center mb-50 wow fadeInUp delay-0-2s">
-                {{-- <span class="isange-section__eyebrow">{{ $hs['accommodation_eyebrow'] ?? 'Accommodation' }}</span> --}}
+                <span class="isange-section__eyebrow">{{ $hs['accommodation_eyebrow'] ?? 'Accommodation' }}</span>
                 <h2>{{ $hs['accommodation_title'] ?? 'Stay in Comfort, Surrounded by Nature' }}</h2>
                 <p class="mb-0">{{ $hs['accommodation_intro'] ?? 'Each room is thoughtfully designed to offer comfort, privacy, and beautiful garden views.' }}</p>
             </div>
@@ -184,6 +217,9 @@
                                 <a href="{{ route('singleRoom', ['slug' => $room->slug]) }}">{{ $room->roomName }}</a>
                             </h3>
                             @include('frontend.includes.room-price', ['room' => $room])
+                            @if ($room->maxGuests())
+                                <p class="home-room-card__sleeps"><i class="fas fa-user-friends" aria-hidden="true"></i> Sleeps up to {{ $room->maxGuests() }} {{ \Illuminate\Support\Str::plural('guest', $room->maxGuests()) }}</p>
+                            @endif
                             @if (! empty(trim(strip_tags($room->description ?? ''))))
                                 <p class="home-room-card__desc text-muted mb-3 flex-grow-1">{!! \Illuminate\Support\Str::limit(strip_tags($room->description), 120) !!}</p>
                             @else
@@ -215,11 +251,10 @@
                 </div>
             @endforelse
         </div>
-        @if ($rooms->count() > 6)
-            <div class="text-center mt-50 wow fadeInUp delay-0-2s">
-                <a href="{{ route('rooms') }}" class="theme-btn style-three">View all rooms <i class="far fa-angle-right"></i></a>
-            </div>
-        @endif
+        <div class="isange-cta-row text-center mt-50 wow fadeInUp delay-0-2s">
+            <a href="#reserve" class="theme-btn">Request your stay <i class="far fa-angle-right"></i></a>
+            <a href="{{ route('rooms') }}" class="theme-btn style-three">View all rooms <i class="far fa-angle-right"></i></a>
+        </div>
         <div class="text-center mt-40 wow fadeInUp">
             <p class="small text-muted mb-0">{{ $hs['accommodation_footnote'] ?? 'Amenities include private bathroom, hot shower, balcony or terrace, garden access, and comfortable bedding.' }}</p>
         </div>
@@ -233,11 +268,14 @@
             <div class="col-lg-8 text-center wow fadeInUp delay-0-2s">
                 <span class="isange-section__eyebrow">{{ $hs['why_eyebrow'] ?? 'Why stay with us' }}</span>
                 <h2>{{ $hs['why_title'] ?? 'Why Guests Love Isange Paradise' }}</h2>
+                @if (! empty($hs['why_intro']))
+                    <p class="isange-section__lead mb-0">{{ $hs['why_intro'] }}</p>
+                @endif
             </div>
         </div>
         <div class="row g-4">
             @foreach ($whyCards as $i => $card)
-            <div class="col-md-6 col-lg-3 wow fadeInUp delay-0-{{ min(2 + $i, 5) }}s">
+            <div class="col-sm-6 col-lg-3 wow fadeInUp delay-0-{{ min(1 + $i % 4, 5) }}s">
                 <div class="isange-why-card h-100">
                     <div class="isange-why-card__icon"><i class="fas {{ $card['icon'] ?? 'fa-star' }}" aria-hidden="true"></i></div>
                     <h3>{{ $card['title'] ?? '' }}</h3>
@@ -245,6 +283,9 @@
                 </div>
             </div>
             @endforeach
+        </div>
+        <div class="isange-cta-row text-center mt-50 wow fadeInUp delay-0-2s">
+            <a href="#reserve" class="theme-btn">Book direct <i class="far fa-angle-right"></i></a>
         </div>
     </div>
 </section>
@@ -261,20 +302,9 @@
             </div>
             <div class="col-lg-7 wow fadeInUp delay-0-3s">
                 <ul class="isange-experience-list isange-experience-list--cart">
-                    @php
-                        $homeExperiences = [
-                            ['id' => 'gorilla', 'icon' => 'fa-paw', 'title' => 'Gorilla Trekking'],
-                            ['id' => 'golden-monkey', 'icon' => 'fa-tree', 'title' => 'Golden Monkey Trekking'],
-                            ['id' => 'volcano', 'icon' => 'fa-mountain', 'title' => 'Volcano Hiking'],
-                            ['id' => 'caves', 'icon' => 'fa-dungeon', 'title' => 'Musanze Caves tours'],
-                            ['id' => 'lakes', 'icon' => 'fa-water', 'title' => 'Twin Lakes excursions'],
-                            ['id' => 'culture', 'icon' => 'fa-people-arrows', 'title' => 'Cultural village experiences'],
-                            ['id' => 'birds', 'icon' => 'fa-dove', 'title' => 'Bird watching'],
-                            ['id' => 'cycling', 'icon' => 'fa-bicycle', 'title' => 'Cycling tours'],
-                            ['id' => 'community', 'icon' => 'fa-hands-helping', 'title' => 'Community visits'],
-                        ];
-                    @endphp
+
                     @foreach ($homeExperiences as $hex)
+                    @php $hex += ['icon' => 'fa-star', 'title' => '']; @endphp
                     <li class="isange-experience-list__row">
                         <a href="{{ route('experiences') }}#{{ $hex['id'] }}"><i class="fas {{ $hex['icon'] }}" aria-hidden="true"></i> {{ $hex['title'] }}</a>
                         <button type="button" class="isange-experience-list__add" title="Add to itinerary"
@@ -298,7 +328,7 @@
     <div class="container">
         <div class="row justify-content-center text-center mb-40 wow fadeInUp">
             <div class="col-lg-8">
-                {{-- <span class="isange-section__eyebrow">{{ $hs['events_eyebrow'] ?? 'Events & garden' }}</span> --}}
+                <span class="isange-section__eyebrow">{{ $hs['events_eyebrow'] ?? 'Events & garden' }}</span>
                 <h2>{{ $hs['events_title'] ?? 'Celebrate in Nature' }}</h2>
                 <p class="mb-0">{{ $hs['events_intro'] ?? '' }}</p>
                 @if (! empty($hs['events_capacity']))
@@ -316,10 +346,14 @@
             @endforeach
         </div>
         <div class="text-center mt-40">
-            <a href="{{ route('facilities') }}#garden" class="theme-btn style-three">Explore our gardens <i class="far fa-angle-right"></i></a>
+            <a href="{{ route('contact') }}" class="theme-btn">Plan your event <i class="far fa-angle-right"></i></a>
+            <a href="{{ route('facilities') }}#garden" class="theme-btn style-three ms-sm-2 mt-2 mt-sm-0">Explore our gardens <i class="far fa-angle-right"></i></a>
         </div>
     </div>
 </section>
+
+{{-- 8. RESERVE — short booking request; only sends with a valid email --}}
+@include('frontend.includes.reserve-section', ['from' => 'home', 'bookingRooms' => $rooms])
 
 @include('frontend.includes.youtube-stories-widget', ['variant' => 'white'])
 
@@ -345,13 +379,6 @@
 @endif
 
 {{-- 9. FINAL CTA --}}
-<section class="isange-cta-band rel z-1 wow fadeInUp">
-    <div class="container">
-        <h2>{{ $hs['cta_title'] ?? 'Book Your Eco Stay' }}</h2>
-        <p>{{ $hs['cta_text'] ?? '' }}</p>
-        <a href="{{ route('room.booking') }}" class="theme-btn">Book Your Stay <i class="far fa-angle-right"></i></a>
-        <a href="{{ route('contact') }}" class="theme-btn style-three ms-2 mt-2 mt-md-0">Contact us <i class="far fa-angle-right"></i></a>
-    </div>
-</section>
+@include('frontend.includes.book-direct-cta', ['bookHref' => '#reserve'])
 
 @endsection

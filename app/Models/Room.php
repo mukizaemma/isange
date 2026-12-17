@@ -39,6 +39,7 @@ class Room extends Model
         'quantity',
         'maxAdults',
         'maxChildren',
+        'max_guests',
         'description',
     ];
 
@@ -58,7 +59,58 @@ class Room extends Model
         'price_rwf' => 'decimal:2',
         'discount_enabled' => 'boolean',
         'discount_value' => 'decimal:2',
+        'max_guests' => 'integer',
     ];
+
+    /** Most guests (adults + children) the room sleeps, or null when not set. */
+    public function maxGuests(): ?int
+    {
+        $max = (int) ($this->max_guests ?? 0);
+
+        return $max > 0 ? $max : null;
+    }
+
+    /**
+     * Checks a party against the rooms booked for it. The party shares the rooms,
+     * so limits are added up across them; a limit not set on a room is not checked.
+     *
+     * @param  iterable<Room>  $rooms
+     */
+    public static function partyCapacityError(iterable $rooms, int $adults, int $children): ?string
+    {
+        $rooms = collect($rooms)->filter()->values();
+        if ($rooms->isEmpty()) {
+            return null;
+        }
+
+        $guests = $adults + $children;
+        $single = $rooms->count() === 1;
+        $where = $single ? $rooms->first()->roomName : 'The '.$rooms->count().' rooms you chose';
+
+        if ($rooms->every(fn (Room $room) => $room->maxGuests() !== null)) {
+            $maxGuests = (int) $rooms->sum(fn (Room $room) => $room->maxGuests());
+            if ($guests > $maxGuests) {
+                return $where.' '.($single ? 'sleeps' : 'sleep').' up to '.$maxGuests.' guest'.($maxGuests === 1 ? '' : 's')
+                    .' in total, and you entered '.$guests.'. Reduce the guests or add another room.';
+            }
+        }
+
+        if ($rooms->every(fn (Room $room) => (int) ($room->maxAdults ?? 0) > 0)) {
+            $maxAdults = (int) $rooms->sum(fn (Room $room) => (int) $room->maxAdults);
+            if ($adults > $maxAdults) {
+                return $where.' '.($single ? 'allows' : 'allow').' up to '.$maxAdults.' adult'.($maxAdults === 1 ? '' : 's').'.';
+            }
+        }
+
+        if ($rooms->every(fn (Room $room) => (int) ($room->maxChildren ?? 0) > 0)) {
+            $maxChildren = (int) $rooms->sum(fn (Room $room) => (int) $room->maxChildren);
+            if ($children > $maxChildren) {
+                return $where.' '.($single ? 'allows' : 'allow').' up to '.$maxChildren.' '.($maxChildren === 1 ? 'child' : 'children').'.';
+            }
+        }
+
+        return null;
+    }
 
     public function reservation()
     {

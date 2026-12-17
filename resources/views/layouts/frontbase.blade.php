@@ -44,6 +44,7 @@
     <link rel="stylesheet" href="{{ asset('assets/css/style.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/css/brand-isange.css') }}?v={{ @filemtime(public_path('assets/css/brand-isange.css')) ?: 1 }}">
     <link rel="stylesheet" href="{{ asset('assets/css/isange-home.css') }}?v={{ @filemtime(public_path('assets/css/isange-home.css')) ?: 1 }}">
+    <link rel="stylesheet" href="{{ asset('assets/css/isange-refresh.css') }}?v={{ @filemtime(public_path('assets/css/isange-refresh.css')) ?: 1 }}">
     {{-- Icons, sliders, and animation styles load without holding back the first paint --}}
     <link rel="stylesheet" href="{{ asset('assets/css/fontawesome-5.14.0.min.css') }}" media="print" onload="this.media='all'">
     <link rel="stylesheet" href="{{ asset('assets/css/flaticon.min.css') }}" media="print" onload="this.media='all'">
@@ -302,6 +303,7 @@
     <script src="{{ asset('assets/js/dual-currency.js') }}" defer></script>
     <script src="{{ asset('assets/js/parallax-bg.js') }}" defer></script>
     <script src="{{ asset('assets/js/stay-booking-cart.js') }}?v={{ @filemtime(public_path('assets/js/stay-booking-cart.js')) ?: 1 }}" defer></script>
+    <script src="{{ asset('assets/js/isange-booking-forms.js') }}?v={{ @filemtime(public_path('assets/js/isange-booking-forms.js')) ?: 1 }}" defer></script>
     {{-- SPA navigation disabled: normal link clicks for reliable navigation and cart/scripts on each page --}}
     <script>
         document.addEventListener('DOMContentLoaded', function () {

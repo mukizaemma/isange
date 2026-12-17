@@ -18,7 +18,7 @@ class ReservationManageController extends Controller
     public function show(string $publicId): View
     {
         $booking = $this->findBooking($publicId);
-        $rooms = Room::query()->orderBy('roomName')->get(['id', 'roomName']);
+        $rooms = Room::query()->orderBy('roomName')->get(['id', 'roomName', 'max_guests']);
         $cartRooms = is_array($booking->cart_items) ? ($booking->cart_items['rooms'] ?? []) : [];
 
         return view('frontend.reservation-manage', [
@@ -78,10 +78,15 @@ class ReservationManageController extends Controller
             if (! $room) {
                 return back()->withErrors(['room_id' => 'Choose a room that is still offered.'])->withInput();
             }
-            $capacityError = $this->capacityMessage($room, $adults, $children);
-            if ($capacityError !== null) {
-                return back()->withErrors(['adults' => $capacityError])->withInput();
-            }
+        }
+
+        $capacityError = Room::partyCapacityError(
+            array_map(static fn (int $id) => $selectedRooms->get($id), $selectedIds),
+            $adults,
+            $children,
+        );
+        if ($capacityError !== null) {
+            return back()->withErrors(['adults' => $capacityError])->withInput();
         }
 
         $nights = max(1, (int) Carbon::parse($checkIn)->startOfDay()->diffInDays(Carbon::parse($checkOut)->startOfDay()));
@@ -296,22 +301,6 @@ class ReservationManageController extends Controller
             'adults' => $adults,
             'children' => $children,
         ]);
-    }
-
-    private function capacityMessage(Room $room, int $adults, int $children): ?string
-    {
-        $maxAdults = (int) ($room->maxAdults ?? 0);
-        $maxChildren = (int) ($room->maxChildren ?? 0);
-
-        if ($maxAdults > 0 && $adults > $maxAdults) {
-            return $room->roomName.' allows up to '.$maxAdults.' adult'.($maxAdults === 1 ? '' : 's').'.';
-        }
-
-        if ($maxChildren > 0 && $children > $maxChildren) {
-            return $room->roomName.' allows up to '.$maxChildren.' '.($maxChildren === 1 ? 'child' : 'children').'.';
-        }
-
-        return null;
     }
 
     /**

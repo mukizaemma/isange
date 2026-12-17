@@ -89,4 +89,6 @@
 
 @include('frontend.includes.youtube-stories-widget', ['variant' => 'cream'])
 
+@include('frontend.includes.book-direct-cta')
+
 @endsection

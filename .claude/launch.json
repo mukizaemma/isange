@@ -1,0 +1,25 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "isange",
+      "runtimeExecutable": "php",
+      "runtimeArgs": [
+        "artisan",
+        "serve",
+        "--host=127.0.0.1",
+        "--port=8010"
+      ],
+      "port": 8010
+    },
+    {
+      "name": "isange-sample",
+      "runtimeExecutable": "sh",
+      "runtimeArgs": [
+        "-c",
+        "cd public && exec env DB_CONNECTION=sqlite DB_DATABASE=/private/tmp/claude-501/s/425123283493/scratchpad/preview.sqlite APP_URL=http://localhost:8011 CACHE_DRIVER=array php -S 127.0.0.1:8011 ../vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php"
+      ],
+      "port": 8011
+    }
+  ]
+}

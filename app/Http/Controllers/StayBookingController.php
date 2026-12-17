@@ -34,7 +34,7 @@ class StayBookingController extends Controller
         $setting = Setting::first();
         $rooms = Room::orderBy('roomName')->get([
             'id', 'slug', 'roomName', 'price', 'price_rwf', 'image', 'accommodation_type',
-            'discount_enabled', 'discount_type', 'discount_value',
+            'discount_enabled', 'discount_type', 'discount_value', 'max_guests', 'maxAdults', 'maxChildren',
         ]);
         $experiences = ExperienceCatalog::items($request->attributes->get('page_headers'));
         $discountUnlocked = (bool) $request->user()?->hasUnlockedDiscount();
@@ -68,6 +68,10 @@ class StayBookingController extends Controller
     {
         SpamProtection::validateRequest($request);
 
+        if (! $request->filled('cart_json') && $request->filled('room_id')) {
+            self::mergeQuickBookingCart($request);
+        }
+
         $setting = Setting::first();
         $hotelWhatsappReady = self::hotelWhatsappReady($setting);
         $hotelEmailReady = self::hotelEmailReady($setting);
@@ -77,7 +81,7 @@ class StayBookingController extends Controller
             'guest_first_name' => 'required|string|max:120',
             'guest_last_name' => 'required|string|max:120',
             'guest_phone' => 'nullable|string|max:64',
-            'guest_email' => 'nullable|email|max:255',
+            'guest_email' => self::guestEmailRules(),
             'guest_country' => 'nullable|string|max:120',
             'payment_method' => 'required|in:pay_at_hotel',
             'pay_at_hotel_channel' => 'nullable|in:whatsapp,email',
@@ -90,6 +94,8 @@ class StayBookingController extends Controller
             'guest_last_name.required' => 'Please enter the guest last name.',
             'terms_accepted.accepted' => 'Please accept the hotel policy and terms to continue.',
             'cart_json.required' => 'Your booking details are missing. Please set your stay dates and try again.',
+            'guest_email.required' => 'Please enter your email address so we can confirm your reservation.',
+            'guest_email.email' => 'Please enter a valid email address we can reach you at.',
         ])->validate();
 
         $cart = json_decode($validated['cart_json'], true);
@@ -138,6 +144,11 @@ class StayBookingController extends Controller
             if ($roomLine['check_out'] <= $roomLine['check_in']) {
                 return back()->withErrors(['cart_json' => 'Check-out must be after check-in for all rooms.'])->withInput();
             }
+        }
+
+        $capacityError = self::cartCapacityError($cart);
+        if ($capacityError !== null) {
+            return back()->withErrors(['cart_json' => $capacityError])->withInput();
         }
 
         $guestName = trim(($validated['guest_first_name'] ?? '').' '.($validated['guest_last_name'] ?? ''));
@@ -253,7 +264,7 @@ class StayBookingController extends Controller
     {
         $rooms = Room::orderBy('roomName')->get([
             'id', 'slug', 'roomName', 'price', 'price_rwf', 'image',
-            'discount_enabled', 'discount_type', 'discount_value',
+            'discount_enabled', 'discount_type', 'discount_value', 'max_guests',
         ]);
         $experiences = ExperienceCatalog::items();
         $discountUnlocked = (bool) $request->user()?->hasUnlockedDiscount();
@@ -300,6 +311,7 @@ class StayBookingController extends Controller
                     'price_rwf' => $pricing['price_rwf'],
                     'discount_applied' => $pricing['discount_applied'],
                     'discount' => $discountMeta,
+                    'max_guests' => $r->maxGuests(),
                     'image' => $r->image ? asset('storage/images/rooms/'.$r->image) : null,
                 ];
             }),
@@ -320,6 +332,73 @@ class StayBookingController extends Controller
             'available_ranges' => $roomsFull ? RoomDiscountPromotion::openRangeLabel() : null,
             'discount_period' => RoomDiscountPromotion::periodLabel(),
         ]);
+    }
+
+    /**
+     * Email is required for every booking and must be a deliverable address.
+     * The DNS lookup is skipped in tests, which run offline.
+     *
+     * @return list<string>
+     */
+    public static function guestEmailRules(): array
+    {
+        return ['required', 'string', 'max:255', app()->runningUnitTests() ? 'email:rfc,strict' : 'email:rfc,strict,dns'];
+    }
+
+    /**
+     * The short booking form on the home page posts one room and the stay
+     * dates as plain fields; turn them into the cart the checkout uses.
+     */
+    private static function mergeQuickBookingCart(Request $request): void
+    {
+        $validated = Validator::make($request->all(), [
+            'room_id' => 'required|integer|exists:rooms,id',
+            'check_in' => 'required|date_format:Y-m-d|after_or_equal:today',
+            'check_out' => 'required|date_format:Y-m-d|after:check_in',
+            'adults' => 'required|integer|min:1|max:20',
+            'children' => 'nullable|integer|min:0|max:20',
+        ], [
+            'room_id.required' => 'Please choose a room.',
+            'check_in.required' => 'Please choose your check-in date.',
+            'check_in.after_or_equal' => 'Check-in must be today or later.',
+            'check_out.required' => 'Please choose your check-out date.',
+            'check_out.after' => 'Check-out must be after check-in.',
+        ])->validate();
+
+        $request->merge([
+            'cart_json' => json_encode([
+                'rooms' => [[
+                    'room_id' => (int) $validated['room_id'],
+                    'check_in' => $validated['check_in'],
+                    'check_out' => $validated['check_out'],
+                    'adults' => (int) $validated['adults'],
+                    'children' => (int) ($validated['children'] ?? 0),
+                ]],
+                'experiences' => [],
+            ]),
+        ]);
+    }
+
+    /**
+     * The whole party shares the rooms in the cart, so it must fit in them together.
+     *
+     * @param  array{rooms: list<array<string, mixed>>}  $cart
+     */
+    private static function cartCapacityError(array $cart): ?string
+    {
+        $lines = $cart['rooms'] ?? [];
+        if ($lines === []) {
+            return null;
+        }
+
+        $roomsById = Room::query()->whereIn('id', array_column($lines, 'room_id'))->get()->keyBy('id');
+        $rooms = array_map(static fn (array $line) => $roomsById->get($line['room_id']), $lines);
+
+        return Room::partyCapacityError(
+            $rooms,
+            (int) ($lines[0]['adults'] ?? 1),
+            (int) ($lines[0]['children'] ?? 0),
+        );
     }
 
     /**
@@ -370,6 +449,7 @@ class StayBookingController extends Controller
                 'check_in' => $checkIn,
                 'check_out' => $checkOut,
                 'nights' => $nights,
+                'max_guests' => $room->maxGuests(),
                 'adults' => max(1, min(20, (int) ($line['adults'] ?? 1))),
                 'children' => max(0, min(20, (int) ($line['children'] ?? 0))),
             ];

@@ -95,7 +95,7 @@
                                             <label class="form-label" for="room_ids_{{ $index }}">Room {{ $index + 1 }}</label>
                                             <select class="form-control" id="room_ids_{{ $index }}" name="room_ids[{{ $index }}]" required>
                                                 @foreach ($rooms as $room)
-                                                    <option value="{{ $room->id }}" @selected((int) old('room_ids.'.$index, $line['room_id'] ?? 0) === (int) $room->id)>{{ $room->roomName }}</option>
+                                                    <option value="{{ $room->id }}" @selected((int) old('room_ids.'.$index, $line['room_id'] ?? 0) === (int) $room->id)>{{ $room->roomName }}@if ($room->maxGuests()) (sleeps up to {{ $room->maxGuests() }})@endif</option>
                                                 @endforeach
                                             </select>
                                         </div>
@@ -105,7 +105,7 @@
                                         <label class="form-label" for="room_id">Room</label>
                                         <select class="form-control" id="room_id" name="room_id" required>
                                             @foreach ($rooms as $room)
-                                                <option value="{{ $room->id }}" @selected((int) old('room_id', $cartRooms[0]['room_id'] ?? $booking->room_id) === (int) $room->id)>{{ $room->roomName }}</option>
+                                                <option value="{{ $room->id }}" @selected((int) old('room_id', $cartRooms[0]['room_id'] ?? $booking->room_id) === (int) $room->id)>{{ $room->roomName }}@if ($room->maxGuests()) (sleeps up to {{ $room->maxGuests() }})@endif</option>
                                             @endforeach
                                         </select>
                                     </div>

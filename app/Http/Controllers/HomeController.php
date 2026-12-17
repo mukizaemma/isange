@@ -32,7 +32,7 @@ class HomeController extends Controller
             $rooms = Room::query()
                 ->select([
                     'id', 'roomName', 'slug', 'price', 'price_rwf', 'image', 'description',
-                    'discount_enabled', 'discount_type', 'discount_value',
+                    'discount_enabled', 'discount_type', 'discount_value', 'max_guests',
                 ])
                 ->oldest()
                 ->get();

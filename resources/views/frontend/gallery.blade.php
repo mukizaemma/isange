@@ -14,6 +14,6 @@
         
         <!-- Gallery Area end -->
 
-
+@include('frontend.includes.book-direct-cta')
 
 @endsection

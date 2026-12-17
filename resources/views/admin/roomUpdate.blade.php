@@ -84,15 +84,27 @@
                                             <input type="text" id="quantity" class="form-control" value="{{ $room->size }}" name="size">
 
                                         </div>
-                                        <div class="col-md-3">
-                                            <label for="children">Max Adults</label>
-                                            <input type="text" id="children" class="form-control" value="{{ $room->maxAdults }}" name="maxAdults">
-
+                                        <div class="col-md-2">
+                                            <label for="max_guests">Max Guests <span class="text-danger">*</span></label>
+                                            <input type="number" id="max_guests" class="form-control @error('max_guests') is-invalid @enderror" value="{{ old('max_guests', $room->max_guests) }}" name="max_guests" min="1" max="50" step="1" required>
+                                            <small class="text-muted">Adults + children combined</small>
+                                            @error('max_guests')
+                                                <div class="invalid-feedback">{{ $message }}</div>
+                                            @enderror
                                         </div>
-                                            <div class="col-md-3">
-                                            <label for="children">Max Children</label>
-                                            <input type="text" id="children" class="form-control" value="{{ $room->maxChildren }}" name="maxChildren">
-
+                                        <div class="col-md-2">
+                                            <label for="maxAdults">Max Adults</label>
+                                            <input type="number" id="maxAdults" class="form-control @error('maxAdults') is-invalid @enderror" value="{{ old('maxAdults', $room->maxAdults) }}" name="maxAdults" min="1" max="50" step="1" placeholder="Optional">
+                                            @error('maxAdults')
+                                                <div class="invalid-feedback">{{ $message }}</div>
+                                            @enderror
+                                        </div>
+                                        <div class="col-md-2">
+                                            <label for="maxChildren">Max Children</label>
+                                            <input type="number" id="maxChildren" class="form-control @error('maxChildren') is-invalid @enderror" value="{{ old('maxChildren', $room->maxChildren) }}" name="maxChildren" min="0" max="50" step="1" placeholder="Optional">
+                                            @error('maxChildren')
+                                                <div class="invalid-feedback">{{ $message }}</div>
+                                            @enderror
                                         </div>
                                     </div>
                                     
