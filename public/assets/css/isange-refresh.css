@@ -107,17 +107,27 @@ body {
   border-color: var(--isange-green) !important;
 }
 
-/* …and white outline on the dark green bands */
+/* …and white outline on dark backgrounds (green bands, footer) */
 .isange-cta-band .theme-btn.style-three,
-.isange-section--green .theme-btn.style-three {
+.isange-section--green .theme-btn.style-three,
+.main-footer .theme-btn.style-three,
+.ma-footer-gold .theme-btn.style-three,
+.bgc-black .theme-btn.style-three {
+  background: transparent !important;
   color: #fff !important;
-  border-color: #fff !important;
+  border-color: rgba(255, 255, 255, 0.85) !important;
 }
 
 .isange-cta-band .theme-btn.style-three:hover,
-.isange-section--green .theme-btn.style-three:hover {
+.isange-section--green .theme-btn.style-three:hover,
+.main-footer .theme-btn.style-three:hover,
+.ma-footer-gold .theme-btn.style-three:hover,
+.bgc-black .theme-btn.style-three:hover,
+.main-footer .theme-btn.style-three:focus-visible,
+.ma-footer-gold .theme-btn.style-three:focus-visible {
   background: #fff !important;
   color: var(--isange-green) !important;
+  border-color: #fff !important;
 }
 
 .isange-cta-row {
