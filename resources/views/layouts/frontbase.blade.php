@@ -4,6 +4,8 @@
         : asset('assets/images/isange-logo.png');
     $globalContent = \App\Support\PageContent::get('global', $pageHeaders ?? collect());
     $globalSections = $globalContent['sections'];
+    $festiveSeason = \App\Support\FestiveSeason::class;
+    $isFestive = $festiveSeason::isActive();
 @endphp
 <!DOCTYPE html>
 <html lang="en">
@@ -103,7 +105,7 @@
 
                     <div class="header-inner header-inner--balanced rel align-items-center">
                         <div class="logo-outer">
-                            <div class="logo"><a href="{{route('home')}}"><img src="{{ $brandLogo }}" alt="{{ $setting->company ?? 'Isange Paradise Eco Resort' }}" title="{{ $setting->company ?? '' }}" style="height: 60px !important"></a></div>
+                            <div class="logo"><a href="{{route('home')}}" class="isange-logo-link"><img src="{{ $brandLogo }}" alt="{{ $setting->company ?? 'Isange Paradise Eco Resort' }}" title="{{ $setting->company ?? '' }}" style="height: 60px !important">@if ($isFestive)@include('frontend.includes.festive-hat')@endif</a></div>
                         </div>
 
                         <div class="nav-outer clearfix">
@@ -111,8 +113,9 @@
                             <nav class="main-menu navbar-expand-lg">
                                 <div class="navbar-header">
                                    <div class="mobile-logo my-15">
-                                       <a href="{{route('home')}}">
+                                       <a href="{{route('home')}}" class="isange-logo-link">
                                             <img src="{{ $brandLogo }}" alt="{{ $setting->company ?? 'Isange Paradise Eco Resort' }}" title="{{ $setting->company ?? '' }}" style="height: 60px !important">
+                                            @if ($isFestive)@include('frontend.includes.festive-hat')@endif
                                        </a>
                                    </div>
                                    
@@ -178,6 +181,9 @@
             </div>
             <!--End Header Upper-->
         </header>
+        @if ($isFestive)
+            @include('frontend.includes.festive-greeting')
+        @endif
        
        
     <div class="container-fluid" id="spa-content" data-spa-container>

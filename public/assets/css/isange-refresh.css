@@ -755,3 +755,60 @@ body {
     transition: none !important;
   }
 }
+
+/* Festive season (15 Dec – 15 Jan): Santa hat on the logo and greeting bar */
+.isange-logo-link {
+  position: relative;
+  display: inline-block;
+}
+
+.isange-festive-hat {
+  position: absolute;
+  top: -7px;
+  left: 20px;
+  width: 32px;
+  height: 24px;
+  transform: rotate(-12deg);
+  pointer-events: none;
+}
+
+.isange-festive-bar {
+  position: relative;
+  padding: 10px 52px;
+  background: #9d1523;
+  color: #fff;
+  text-align: center;
+}
+
+.isange-festive-bar[hidden] {
+  display: none;
+}
+
+.isange-festive-bar__text {
+  margin: 0;
+  color: inherit;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.isange-festive-bar__text svg {
+  width: 18px;
+  height: 18px;
+  margin-right: 6px;
+  vertical-align: -3px;
+}
+
+.isange-festive-bar__close {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  transform: translateY(-50%);
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 26px;
+  line-height: 1;
+}
