@@ -13,6 +13,7 @@ use App\Http\Controllers\FacilitiesController;
 use App\Http\Controllers\GalleryController;
 use App\Http\Controllers\GuestAccountController;
 use App\Http\Controllers\GuestBookingController;
+use App\Http\Controllers\HotelReservationController;
 use App\Http\Controllers\GuestDiningSubmissionController;
 use App\Http\Controllers\GuestDiscountController;
 use App\Http\Controllers\HomeController;
@@ -68,6 +69,10 @@ Route::get('/book-room/ota/{publicId}/{which}', [GuestBookingController::class, 
 Route::get('/reservation/{publicId}/manage', [ReservationManageController::class, 'show'])->middleware('signed')->name('reservation.manage');
 Route::post('/reservation/{publicId}/update', [ReservationManageController::class, 'update'])->middleware(['signed', 'throttle:20,1'])->name('reservation.update');
 Route::post('/reservation/{publicId}/cancel', [ReservationManageController::class, 'cancel'])->middleware(['signed', 'throttle:10,1'])->name('reservation.cancel');
+// Link in the hotel's booking email: review a reservation without the admin sign-in
+Route::get('/hotel/reservation/{publicId}', [HotelReservationController::class, 'show'])->middleware(['signed', 'throttle:60,1'])->name('hotel.reservation.show');
+Route::post('/hotel/reservation/{publicId}/status', [HotelReservationController::class, 'status'])->middleware(['signed', 'throttle:20,1'])->name('hotel.reservation.status');
+Route::post('/hotel/reservation/{publicId}/message', [HotelReservationController::class, 'message'])->middleware(['signed', 'throttle:20,1'])->name('hotel.reservation.message');
 Route::get('/pay/dpo', DirectPayPlaceholderController::class)->name('pay.dpo');
 Route::post('/track/analytics', [SiteAnalyticsController::class, 'store'])->middleware('throttle:180,1')->name('track.analytics');
 Route::post('/guest/dining-submission', [GuestDiningSubmissionController::class, 'store'])->middleware('throttle:60,1')->name('guest.dining.store');

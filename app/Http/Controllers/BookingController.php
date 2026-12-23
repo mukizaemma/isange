@@ -4,9 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Models\Foodorder;
 use App\Models\GuestBookingRequest;
-use App\Models\SiteAnalyticsEvent;
 use App\Models\Tablebooking;
 use App\Support\BookingEmailSender;
+use App\Support\ReservationStatusUpdater;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -66,56 +66,16 @@ class BookingController extends Controller
         ]);
 
         $booking = GuestBookingRequest::with('room')->findOrFail($id);
-        $newStatus = $validated['status'];
-        $statusError = $booking->adminStatusError($newStatus, $request->user());
-        if ($statusError !== null) {
-            return back()->with('error', $statusError);
-        }
+        $result = ReservationStatusUpdater::apply(
+            $booking,
+            $validated['status'],
+            $validated['admin_message'] ?? null,
+            $request->boolean('notify_guest', true),
+            $request->user(),
+            'reservations',
+        );
 
-        $now = now();
-        $booking->update([
-            'status' => $newStatus,
-            'admin_message' => $validated['admin_message'] ?? null,
-            'reviewed_at' => $now,
-            'confirmed_at' => $newStatus === GuestBookingRequest::STATUS_CONFIRMED ? $now : $booking->confirmed_at,
-            'canceled_at' => $newStatus === GuestBookingRequest::STATUS_CANCELED_BY_HOTEL ? $now : $booking->canceled_at,
-        ]);
-        $booking->refresh();
-
-        $notifyGuest = $request->boolean('notify_guest', true);
-        $emailSent = false;
-        $hasGuestEmail = filter_var(trim((string) $booking->guest_email), FILTER_VALIDATE_EMAIL);
-
-        if ($notifyGuest && $hasGuestEmail) {
-            $emailSent = BookingEmailSender::sendGuestStatusUpdate($booking, $newStatus);
-        }
-
-        SiteAnalyticsEvent::create([
-            'event_key' => 'booking_admin_status_updated',
-            'properties' => [
-                'status' => $newStatus,
-                'fulfillment' => $booking->fulfillment_choice,
-                'guest_email' => $emailSent,
-                'source' => 'reservations',
-            ],
-            'session_id' => null,
-        ]);
-
-        $label = GuestBookingRequest::statusLabel($newStatus);
-
-        if ($notifyGuest && $hasGuestEmail && ! $emailSent) {
-            return back()->with('warning', "Booking marked as {$label}, but the notification email could not be sent to the guest.");
-        }
-
-        if ($notifyGuest && $hasGuestEmail && $emailSent) {
-            return back()->with('success', "Booking marked as {$label} and email sent to {$booking->guest_email}.");
-        }
-
-        if ($notifyGuest && ! $hasGuestEmail) {
-            return back()->with('success', "Booking marked as {$label}. No guest email on file, so no notification was sent.");
-        }
-
-        return back()->with('success', "Booking marked as {$label}.");
+        return back()->with($result['type'], $result['message']);
     }
 
     public function requestGuestCancel(Request $request, $id): RedirectResponse

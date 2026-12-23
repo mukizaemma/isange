@@ -215,6 +215,37 @@ class GuestBookingRequest extends Model
         );
     }
 
+    /**
+     * Link for the hotel inbox: opens this reservation so whoever reads the
+     * hotel email can confirm it or reply to the guest without signing in.
+     */
+    public function hotelReviewUrl(): string
+    {
+        return URL::temporarySignedRoute(
+            'hotel.reservation.show',
+            $this->hotelLinkExpiry(),
+            ['publicId' => $this->public_id]
+        );
+    }
+
+    public function hotelActionUrl(string $action): string
+    {
+        return URL::temporarySignedRoute(
+            'hotel.reservation.'.$action,
+            $this->hotelLinkExpiry(),
+            ['publicId' => $this->public_id]
+        );
+    }
+
+    /** Open until 30 days after check-out, so a no-show can still be recorded. */
+    public function hotelLinkExpiry(): \DateTimeInterface
+    {
+        $afterStay = $this->check_out?->copy()->endOfDay()->addDays(30);
+        $minimum = now()->addDays(45);
+
+        return $afterStay && $afterStay->greaterThan($minimum) ? $afterStay : $minimum;
+    }
+
     public function guestActionLinkExpiry(): \DateTimeInterface
     {
         $checkout = $this->check_out?->copy()->endOfDay();

@@ -46,7 +46,8 @@ class FestiveSeasonTest extends TestCase
     {
         $this->travelTo(CarbonImmutable::parse('2027-12-15 00:00:00', 'Africa/Kigali'));
         $this->get('/')->assertOk()
-            ->assertSee('isange-festive-hat', false)
+            ->assertSee('isange-festive-star', false)
+            ->assertSee('isange-festive-lights', false)
             ->assertSee('Merry Christmas and a Happy New Year');
 
         $this->travelTo(CarbonImmutable::parse('2028-01-16 00:00:00', 'Africa/Kigali'));

@@ -35,7 +35,7 @@ class BookingEmailSender
         return self::sendToHotel(
             $booking,
             'Room booking — '.self::guestLabel($booking),
-            (string) $booking->message_body,
+            self::withHotelReviewLink((string) $booking->message_body, $booking, 'Confirm this reservation or reply to the guest:'),
             $setting
         );
     }
@@ -49,6 +49,7 @@ class BookingEmailSender
             '',
             self::buildStaySummary($booking),
         ]);
+        $text = self::withHotelReviewLink($text, $booking, 'Review this reservation or reply to the guest:');
 
         return self::sendToHotel(
             $booking,
@@ -65,6 +66,7 @@ class BookingEmailSender
             '',
             self::buildStaySummary($booking),
         ]);
+        $text = self::withHotelReviewLink($text, $booking, 'View this reservation or reply to the guest:');
 
         return self::sendToHotel(
             $booking,
@@ -387,6 +389,63 @@ class BookingEmailSender
             'subject' => 'Please cancel your reservation if you are not coming — '.$hotelName,
             'text' => implode("\n", $lines),
         ], 'guest cancel request', $booking);
+    }
+
+    /**
+     * A message from the hotel that does not change the reservation's status.
+     */
+    public static function sendGuestMessage(GuestBookingRequest $booking, string $message, ?Setting $setting = null): bool
+    {
+        $guestEmail = self::guestEmail($booking);
+        if ($guestEmail === null) {
+            return false;
+        }
+
+        $setting = $setting ?? Setting::first();
+        $hotelName = self::resolveHotelName($setting);
+        $hotelEmail = trim((string) ($setting->email ?? ''));
+
+        $lines = [
+            'Dear '.($booking->guest_name ?: 'Guest').',',
+            '',
+            'A message from '.$hotelName.' about your reservation '.$booking->public_id.':',
+            '',
+            $message,
+            '',
+            self::buildStaySummary($booking),
+            '',
+            'Reference: '.$booking->public_id,
+        ];
+        self::appendGuestManageLink($lines, $booking);
+        $lines[] = '';
+        if ($hotelEmail !== '') {
+            $lines[] = 'You can reply to this email or contact us at '.$hotelEmail.'.';
+            $lines[] = '';
+        }
+        $lines[] = '— '.$hotelName;
+
+        $payload = [
+            'subject' => 'About your reservation '.$booking->public_id.' — '.$hotelName,
+            'text' => implode("\n", $lines),
+        ];
+        if ($hotelEmail !== '' && filter_var($hotelEmail, FILTER_VALIDATE_EMAIL)) {
+            $payload['reply_to'] = $hotelEmail;
+        }
+
+        return self::deliver($guestEmail, $payload, 'guest message', $booking);
+    }
+
+    private static function withHotelReviewLink(string $text, GuestBookingRequest $booking, string $intro): string
+    {
+        if (blank($booking->public_id)) {
+            return $text;
+        }
+
+        return rtrim($text)."\n\n".implode("\n", [
+            $intro,
+            $booking->hotelReviewUrl(),
+            'No admin sign-in is needed. Anyone with this link can act on the reservation, so do not forward this email outside the hotel team.',
+        ]);
     }
 
     /**

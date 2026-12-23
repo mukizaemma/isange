@@ -756,20 +756,51 @@ body {
   }
 }
 
-/* Festive season (15 Dec – 15 Jan): Santa hat on the logo and greeting bar */
+/* Festive season (15 Dec – 15 Jan): star on the logo, header lights and greeting bar */
 .isange-logo-link {
   position: relative;
   display: inline-block;
 }
 
-.isange-festive-hat {
+.isange-festive-star {
   position: absolute;
-  top: -7px;
-  left: 20px;
-  width: 32px;
-  height: 24px;
-  transform: rotate(-12deg);
+  top: 1px;
+  left: 32px;
+  width: 14px;
+  height: 14px;
   pointer-events: none;
+}
+
+.isange-festive-lights {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 16px;
+  pointer-events: none;
+}
+
+.isange-festive-lights::before,
+.isange-festive-lights::after {
+  position: absolute;
+  inset: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='16' viewBox='0 0 160 16'%3E%3Cpath d='M0 1Q40 10 80 1Q120 10 160 1' fill='none' stroke='%230b5a33'/%3E%3Cpath d='M18.5 4h3v3h-3z' fill='%230b5a33'/%3E%3Cellipse cx='20' cy='10.5' rx='3' ry='4.5' fill='%23e8501e'/%3E%3Cpath d='M98.5 4h3v3h-3z' fill='%230b5a33'/%3E%3Cellipse cx='100' cy='10.5' rx='3' ry='4.5' fill='%2316804a'/%3E%3C/svg%3E") repeat-x;
+  content: "";
+}
+
+.isange-festive-lights::after {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='16' viewBox='0 0 160 16'%3E%3Cpath d='M58.5 4h3v3h-3z' fill='%230b5a33'/%3E%3Cellipse cx='60' cy='10.5' rx='3' ry='4.5' fill='%23f2b01e'/%3E%3Cpath d='M138.5 4h3v3h-3z' fill='%230b5a33'/%3E%3Cellipse cx='140' cy='10.5' rx='3' ry='4.5' fill='%23c8202f'/%3E%3C/svg%3E");
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .isange-festive-lights::after {
+    animation: isange-festive-glow 3s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes isange-festive-glow {
+  from { opacity: 1; }
+  to { opacity: 0.45; }
 }
 
 .isange-festive-bar {

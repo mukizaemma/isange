@@ -101,11 +101,12 @@
            
             <!--Header-Upper-->
             <div class="header-upper">
+                @if ($isFestive)<div class="isange-festive-lights" aria-hidden="true"></div>@endif
                 <div class="container clearfix">
 
                     <div class="header-inner header-inner--balanced rel align-items-center">
                         <div class="logo-outer">
-                            <div class="logo"><a href="{{route('home')}}" class="isange-logo-link"><img src="{{ $brandLogo }}" alt="{{ $setting->company ?? 'Isange Paradise Eco Resort' }}" title="{{ $setting->company ?? '' }}" style="height: 60px !important">@if ($isFestive)@include('frontend.includes.festive-hat')@endif</a></div>
+                            <div class="logo"><a href="{{route('home')}}" class="isange-logo-link"><img src="{{ $brandLogo }}" alt="{{ $setting->company ?? 'Isange Paradise Eco Resort' }}" title="{{ $setting->company ?? '' }}" style="height: 60px !important">@if ($isFestive)@include('frontend.includes.festive-star')@endif</a></div>
                         </div>
 
                         <div class="nav-outer clearfix">
@@ -115,7 +116,7 @@
                                    <div class="mobile-logo my-15">
                                        <a href="{{route('home')}}" class="isange-logo-link">
                                             <img src="{{ $brandLogo }}" alt="{{ $setting->company ?? 'Isange Paradise Eco Resort' }}" title="{{ $setting->company ?? '' }}" style="height: 60px !important">
-                                            @if ($isFestive)@include('frontend.includes.festive-hat')@endif
+                                            @if ($isFestive)@include('frontend.includes.festive-star')@endif
                                        </a>
                                    </div>
                                    
